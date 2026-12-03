@@ -93,15 +93,25 @@ export function Navbar({
 
           {/* Desktop Search Bar */}
           {activeView === 'menu' && (
-            <div className="hidden md:flex flex-1 max-w-md relative">
-              <Search className="w-4 h-4 text-white/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <div className="hidden md:flex flex-1 max-w-md relative group">
+              <Search className="w-4 h-4 text-gray-400 group-focus-within:text-gray-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search for biryani, tandoori, rolls..."
-                className="w-full bg-white/10 hover:bg-white/15 focus:bg-white text-white focus:text-[#111111] placeholder:text-white/50 focus:placeholder:text-gray-400 pl-10 pr-4 py-2 rounded-xl text-sm outline-none transition-colors"
+                className="w-full bg-white/10 hover:bg-white/15 focus:bg-white text-white focus:text-[#111111] placeholder:text-white/50 focus:placeholder:text-gray-400 pl-10 pr-9 py-2 rounded-xl text-sm outline-none transition-colors"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#111111] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
           )}
 
@@ -152,14 +162,24 @@ export function Navbar({
         {activeView === 'menu' && (
           <div className="md:hidden px-4 pb-3">
             <div className="relative">
-              <Search className="w-4 h-4 text-white/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-white/60 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search biryani, tandoori, rolls..."
-                className="w-full bg-white/10 text-white placeholder:text-white/50 pl-10 pr-4 py-2.5 rounded-xl text-sm outline-none"
+                className="w-full bg-white/10 text-white placeholder:text-white/50 pl-10 pr-9 py-2.5 rounded-xl text-sm outline-none"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
           </div>
         )}

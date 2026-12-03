@@ -21,6 +21,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { OrderTracking } from './components/OrderTracking';
 import { InvoiceModal } from './components/InvoiceModal';
 import { LocationModal } from './components/LocationModal';
+import { SearchOverlay } from './components/SearchOverlay';
 import {
   RESTAURANT_COORDS,
   UserLocation,
@@ -510,6 +511,17 @@ export default function App() {
       </footer>
 
       {/* Modals / Drawers */}
+      {activeView === 'menu' && searchQuery.trim().length > 0 && (
+        <SearchOverlay
+          query={searchQuery}
+          products={products}
+          categories={CATEGORIES}
+          onlineOrderingEnabled={settings.acceptOnlineOrders}
+          onSelectProduct={setActiveProduct}
+          onClearSearch={() => setSearchQuery('')}
+        />
+      )}
+
       {activeProduct && (
         <DishModal
           product={activeProduct}

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Addon,
   CATEGORIES,
@@ -22,7 +22,12 @@ import { CartDrawer } from './components/CartDrawer';
 import { OrderTracking } from './components/OrderTracking';
 import { InvoiceModal } from './components/InvoiceModal';
 import { LocationModal } from './components/LocationModal';
-import { RESTAURANT_COORDS, UserLocation } from './utils/location';
+import {
+  RESTAURANT_COORDS,
+  UserLocation,
+  calculateEstimatedRoadKm,
+  reverseGeocodePlace,
+} from './utils/location';
 
 const NEXT_STATUS_MAP: Partial<Record<OrderStatus, OrderStatus>> = {
   PENDING: 'CONFIRMED',
@@ -47,7 +52,7 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   const [userLocation, setUserLocation] = useState<UserLocation>({
-    label: 'Jewar, Uttar Pradesh',
+    label: 'Detecting location...',
     lat: RESTAURANT_COORDS.lat,
     lng: RESTAURANT_COORDS.lng,
     distanceKm: 1.5,
@@ -55,6 +60,43 @@ export default function App() {
     source: 'DEFAULT',
   });
   const [isLocationOpen, setIsLocationOpen] = useState(false);
+
+  // Automatically ask user for GPS location permission on first load
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setUserLocation((prev) => ({ ...prev, label: 'Jewar, Uttar Pradesh' }));
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const distanceKm = calculateEstimatedRoadKm(
+          RESTAURANT_COORDS.lat,
+          RESTAURANT_COORDS.lng,
+          latitude,
+          longitude
+        );
+        const label = await reverseGeocodePlace(latitude, longitude);
+        setUserLocation({
+          label,
+          lat: latitude,
+          lng: longitude,
+          distanceKm,
+          isServiceable: distanceKm <= deliverySettings.maxDeliveryRadiusKm,
+          source: 'GPS',
+        });
+      },
+      () => {
+        // Permission denied or dismissed: fallback to default and let user pick manually
+        setUserLocation((prev) => ({
+          ...prev,
+          label: 'Jewar, Uttar Pradesh',
+        }));
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }, [deliverySettings.maxDeliveryRadiusKm]);
 
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
   const [activeOrderId, setActiveOrderId] = useState<string>(INITIAL_ORDERS[0].id);

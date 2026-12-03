@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Phone, User, Flame, MapPin } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 
 export interface CustomerProfile {
   name: string;
@@ -35,86 +35,80 @@ export function WelcomeLogin({ onLogin, onSkip }: WelcomeLoginProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#111111] flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-4xl bg-white rounded-3xl overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.6)] grid md:grid-cols-12">
-        {/* Left Visual Brand Panel */}
-        <div className="md:col-span-6 relative bg-[#111111] text-white p-7 sm:p-9 flex flex-col justify-between min-h-[260px] md:min-h-[480px]">
-          <img
-            src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=1000&q=85"
-            alt="Hindustan Chicken Dum Biryani"
-            className="absolute inset-0 w-full h-full object-cover opacity-45"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-black/40" />
+    <div className="min-h-screen w-full grid lg:grid-cols-12 bg-white">
+      {/* Left Full-Bleed Photography Panel */}
+      <div className="lg:col-span-7 relative bg-[#111111] text-white min-h-[300px] sm:min-h-[360px] lg:min-h-screen flex flex-col justify-between p-6 sm:p-10 lg:p-14 overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=1500&q=85"
+          alt="Hindustan Chicken Charcoal Tandoori"
+          className="absolute inset-0 w-full h-full object-cover opacity-75"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/30" />
 
-          <div className="relative z-10 flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-full bg-[#FFC107] text-[#111111] font-display font-bold text-xl flex items-center justify-center shadow">
-              HC
-            </div>
-            <div>
-              <div className="font-display font-bold text-lg tracking-wide text-[#FFC107] leading-none">
-                HINDUSTAN CHICKEN
-              </div>
-              <div className="flex items-center gap-1 text-[11px] text-white/75 mt-0.5">
-                <MapPin className="w-3 h-3 text-[#FFC107]" />
-                <span>Jewar, Uttar Pradesh</span>
-              </div>
-            </div>
+        {/* Top Brand */}
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-[#FFC107] text-[#111111] font-display font-bold text-xl flex items-center justify-center shadow">
+            HC
           </div>
-
-          <div className="relative z-10 space-y-2.5 mt-8">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFC107]/20 border border-[#FFC107]/30 text-[#FFC107] text-[10px] font-bold uppercase tracking-wider">
-              <Flame className="w-3 h-3" />
-              Direct Kitchen Ordering
+          <div>
+            <div className="font-display font-bold text-xl tracking-wide text-[#FFC107] leading-none">
+              HINDUSTAN CHICKEN
             </div>
-            <h1 className="font-display font-bold text-3xl sm:text-4xl uppercase leading-[1.03] tracking-tight [text-shadow:0_0_24px_rgba(255,255,255,0.2)]">
-              Fresh Off The{' '}
-              <span className="text-[#FFC107] [text-shadow:0_0_22px_rgba(255,193,7,0.55)]">
-                Tandoor,
-              </span>
-              <br />
-              Straight To Your Door.
-            </h1>
-            <p className="text-xs sm:text-sm text-white/75">
-              Authentic Dum Biryani, Charcoal Tandoori &amp; Rumali Rolls.
-            </p>
+            <div className="flex items-center gap-1 text-xs text-white/80 mt-0.5">
+              <MapPin className="w-3 h-3 text-[#FFC107]" />
+              <span>Jewar, Uttar Pradesh</span>
+            </div>
           </div>
         </div>
 
-        {/* Right Login Form Panel */}
-        <div className="md:col-span-6 p-7 sm:p-10 flex flex-col justify-center bg-white">
-          <div className="space-y-1.5 mb-6">
-            <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase text-[#111111]">
-              Welcome
+        {/* Bottom Editorial Headline */}
+        <div className="relative z-10 max-w-xl space-y-3 mt-10">
+          <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl uppercase leading-[1.0] tracking-tight [text-shadow:0_0_24px_rgba(255,255,255,0.22),0_0_48px_rgba(255,193,7,0.14)]">
+            Fresh Off The{' '}
+            <span className="text-[#FFC107] [text-shadow:0_0_22px_rgba(255,193,7,0.55),0_0_44px_rgba(255,152,0,0.3)]">
+              Tandoor,
+            </span>
+            <br />
+            Straight To Your Door.
+          </h1>
+          <p className="text-sm sm:text-base text-white/80">
+            Chicken Dum Biryani, Charcoal Tandoori &amp; Rumali Rolls — cooked fresh to order.
+          </p>
+        </div>
+      </div>
+
+      {/* Right Full-Height White Form Panel */}
+      <div className="lg:col-span-5 bg-white flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-14">
+        <div className="w-full max-w-sm mx-auto space-y-7">
+          <div className="space-y-1.5">
+            <h2 className="font-display font-bold text-3xl uppercase text-[#111111] tracking-tight">
+              Order Online
             </h2>
-            <p className="text-xs sm:text-sm text-gray-500">
-              Enter your name and mobile number to order &amp; track deliveries.
+            <p className="text-sm text-gray-500">
+              Sign in with your name and mobile number to get started.
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
-                Your Name
+              <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                Name
               </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g., Aarav Sharma"
-                  className="w-full border border-gray-200 focus:border-[#111111] rounded-xl pl-10 pr-4 py-3 text-sm outline-none transition-colors"
-                />
-              </div>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Enter your name"
+                className="w-full border border-gray-300 focus:border-[#111111] rounded-lg px-4 py-3 text-sm text-[#111111] outline-none transition-colors"
+              />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
                 Mobile Number
               </label>
-              <div className="relative flex items-center">
-                <Phone className="w-4 h-4 text-gray-400 absolute left-3.5" />
-                <span className="pl-10 pr-2 text-sm font-semibold text-gray-500 select-none">
+              <div className="flex items-center border border-gray-300 focus-within:border-[#111111] rounded-lg overflow-hidden transition-colors">
+                <span className="px-3.5 py-3 bg-gray-50 border-r border-gray-200 text-sm font-semibold text-gray-600 select-none">
                   +91
                 </span>
                 <input
@@ -122,34 +116,35 @@ export function WelcomeLogin({ onLogin, onSkip }: WelcomeLoginProps) {
                   maxLength={10}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                  placeholder="98765 43210"
-                  className="w-full border border-gray-200 focus:border-[#111111] rounded-xl pl-3 pr-4 py-3 text-sm outline-none transition-colors"
+                  placeholder="10-digit mobile number"
+                  className="w-full px-3.5 py-3 text-sm text-[#111111] outline-none"
                 />
               </div>
             </div>
 
             {error && (
-              <p className="text-xs text-[#E53935] bg-red-50 border border-red-200 rounded-xl px-3 py-2 font-medium">
-                {error}
-              </p>
+              <p className="text-xs text-[#E53935] font-medium">{error}</p>
             )}
 
             <button
               type="submit"
-              className="w-full bg-[#FFC107] hover:bg-[#ffb300] text-[#111111] font-bold py-3.5 px-5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+              className="w-full bg-[#111111] hover:bg-black text-[#FFC107] font-bold py-3.5 px-5 rounded-lg text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
             >
               <span>Continue to Menu</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
-          <button
-            type="button"
-            onClick={onSkip}
-            className="mt-5 text-xs font-semibold text-gray-500 hover:text-[#111111] underline text-center cursor-pointer"
-          >
-            Browse menu as guest
-          </button>
+          <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+            <span>Just looking around?</span>
+            <button
+              type="button"
+              onClick={onSkip}
+              className="font-bold text-[#111111] underline cursor-pointer"
+            >
+              Browse as guest
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -24,8 +24,11 @@ export function Hero({
             Jewar, Uttar Pradesh
           </div>
 
-          <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.03] tracking-tight uppercase drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]">
-            Fresh Off The <span className="text-[#FFC107]">Tandoor,</span>
+          <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.03] tracking-tight uppercase [text-shadow:0_0_24px_rgba(255,255,255,0.22),0_0_48px_rgba(255,193,7,0.14)]">
+            Fresh Off The{' '}
+            <span className="text-[#FFC107] [text-shadow:0_0_22px_rgba(255,193,7,0.55),0_0_44px_rgba(255,152,0,0.3)]">
+              Tandoor,
+            </span>
             <br />
             Straight To Your Door.
           </h1>

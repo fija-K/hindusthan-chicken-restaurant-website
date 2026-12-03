@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, Minus, Plus, Trash2, MapPin, ShieldCheck, Banknote, CreditCard, AlertCircle } from 'lucide-react';
 import {
   CartItem,
@@ -6,13 +6,16 @@ import {
   PaymentMethod,
   RestaurantSettings,
 } from '@hc/shared-types';
+import { UserLocation } from '../utils/location';
 
 interface CartDrawerProps {
   isOpen: boolean;
   items: CartItem[];
+  userLocation: UserLocation;
   restaurantSettings: RestaurantSettings;
   deliverySettings: DeliverySettings;
   onClose: () => void;
+  onOpenLocation: () => void;
   onUpdateQty: (cartItemId: string, delta: number) => void;
   onRemoveItem: (cartItemId: string) => void;
   onPlaceOrder: (payload: {
@@ -30,9 +33,11 @@ interface CartDrawerProps {
 export function CartDrawer({
   isOpen,
   items,
+  userLocation,
   restaurantSettings,
   deliverySettings,
   onClose,
+  onOpenLocation,
   onUpdateQty,
   onRemoveItem,
   onPlaceOrder,
@@ -40,11 +45,15 @@ export function CartDrawer({
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
-  const [distanceKm, setDistanceKm] = useState(2.5);
+  const [distanceKm, setDistanceKm] = useState(userLocation.distanceKm);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
     restaurantSettings.codEnabled ? 'COD' : 'RAZORPAY'
   );
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    setDistanceKm(userLocation.distanceKm);
+  }, [userLocation.distanceKm]);
 
   if (!isOpen) return null;
 
@@ -193,10 +202,24 @@ export function CartDrawer({
 
             {/* Delivery Details */}
             <div className="bg-white rounded-2xl border border-gray-200 p-4 space-y-3">
-              <h3 className="font-display font-bold uppercase text-sm tracking-wider flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-[#FFC107]" />
-                Delivery Details
-              </h3>
+              <div className="flex items-center justify-between">
+                <h3 className="font-display font-bold uppercase text-sm tracking-wider flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-[#FFC107]" />
+                  Delivery Details
+                </h3>
+                <button
+                  type="button"
+                  onClick={onOpenLocation}
+                  className="text-xs font-bold text-[#111111] underline cursor-pointer"
+                >
+                  Change GPS ({userLocation.label.split(',')[0]})
+                </button>
+              </div>
+              {!userLocation.isServiceable && (
+                <div className="bg-red-50 border border-red-200 text-[#E53935] text-xs p-3 rounded-xl font-medium">
+                  Service not available in <strong>{userLocation.label}</strong> ({distanceKm} km away). Delivery is only available in Jewar (within {deliverySettings.maxDeliveryRadiusKm} km).
+                </div>
+              )}
               <input
                 type="text"
                 placeholder="Full Name *"

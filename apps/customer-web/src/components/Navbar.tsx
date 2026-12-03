@@ -1,22 +1,27 @@
-import { MapPin, Search, ShoppingBag, Clock, Menu as MenuIcon } from 'lucide-react';
+import { MapPin, Search, ShoppingBag, Clock, Menu as MenuIcon, ChevronDown } from 'lucide-react';
 import { RestaurantSettings } from '@hc/shared-types';
+import { UserLocation } from '../utils/location';
 
 interface NavbarProps {
   settings: RestaurantSettings;
+  userLocation: UserLocation;
   cartCount: number;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   onOpenCart: () => void;
+  onOpenLocation: () => void;
   activeView: 'menu' | 'track';
   onNavigate: (view: 'menu' | 'track') => void;
 }
 
 export function Navbar({
   settings,
+  userLocation,
   cartCount,
   searchQuery,
   onSearchChange,
   onOpenCart,
+  onOpenLocation,
   activeView,
   onNavigate,
 }: NavbarProps) {
@@ -24,7 +29,7 @@ export function Navbar({
     <header className="sticky top-0 z-40 bg-[#111111] text-white border-b border-white/10 shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         {/* Brand + Location */}
-        <div className="flex items-center gap-4 min-w-0">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <button
             onClick={() => onNavigate('menu')}
             className="flex items-center gap-2.5 text-left group cursor-pointer shrink-0"
@@ -32,15 +37,36 @@ export function Navbar({
             <div className="w-9 h-9 rounded-full bg-[#FFC107] text-[#111111] font-display font-bold text-lg flex items-center justify-center tracking-tight group-hover:scale-105 transition-transform">
               HC
             </div>
-            <div>
+            <div className="hidden sm:block">
               <div className="font-display font-bold text-lg tracking-wide text-[#FFC107] leading-none">
                 HINDUSTAN CHICKEN
               </div>
-              <div className="flex items-center gap-1 text-[11px] text-white/70 mt-0.5">
-                <MapPin className="w-3 h-3 text-[#FFC107]" />
-                <span className="truncate">Jewar, Uttar Pradesh</span>
-              </div>
+              <div className="text-[11px] text-white/60 mt-0.5">Jewar, Uttar Pradesh</div>
             </div>
+          </button>
+
+          {/* Clickable GPS Location Pill */}
+          <button
+            onClick={onOpenLocation}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs border transition-colors cursor-pointer max-w-[190px] sm:max-w-[230px] ${
+              userLocation.isServiceable
+                ? 'bg-white/10 hover:bg-white/15 border-white/15 text-white'
+                : 'bg-[#E53935]/20 hover:bg-[#E53935]/30 border-[#E53935]/50 text-red-200'
+            }`}
+            title="Change or detect GPS location"
+          >
+            <MapPin
+              className={`w-3.5 h-3.5 shrink-0 ${
+                userLocation.isServiceable ? 'text-[#FFC107]' : 'text-[#E53935]'
+              }`}
+            />
+            <span className="truncate font-medium">{userLocation.label}</span>
+            {!userLocation.isServiceable && (
+              <span className="bg-[#E53935] text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0">
+                N/A
+              </span>
+            )}
+            <ChevronDown className="w-3.5 h-3.5 text-white/60 shrink-0" />
           </button>
 
           {/* Status Pill */}

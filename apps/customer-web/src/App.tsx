@@ -13,7 +13,7 @@ import {
   Product,
   ProductVariant,
 } from '@hc/shared-types';
-import { ShoppingBag, Smartphone, Sparkles, AlertTriangle } from 'lucide-react';
+import { ShoppingBag, Smartphone, Sparkles, AlertTriangle, MapPinOff } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { DishCard } from './components/DishCard';
@@ -21,6 +21,8 @@ import { DishModal } from './components/DishModal';
 import { CartDrawer } from './components/CartDrawer';
 import { OrderTracking } from './components/OrderTracking';
 import { InvoiceModal } from './components/InvoiceModal';
+import { LocationModal } from './components/LocationModal';
+import { RESTAURANT_COORDS, UserLocation } from './utils/location';
 
 const NEXT_STATUS_MAP: Partial<Record<OrderStatus, OrderStatus>> = {
   PENDING: 'CONFIRMED',
@@ -43,6 +45,16 @@ export default function App() {
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+
+  const [userLocation, setUserLocation] = useState<UserLocation>({
+    label: 'Jewar, Uttar Pradesh',
+    lat: RESTAURANT_COORDS.lat,
+    lng: RESTAURANT_COORDS.lng,
+    distanceKm: 1.5,
+    isServiceable: true,
+    source: 'DEFAULT',
+  });
+  const [isLocationOpen, setIsLocationOpen] = useState(false);
 
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
   const [activeOrderId, setActiveOrderId] = useState<string>(INITIAL_ORDERS[0].id);
@@ -213,13 +225,30 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#FFF9EB]">
       <Navbar
         settings={settings}
+        userLocation={userLocation}
         cartCount={cartCount}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onOpenCart={() => setIsCartOpen(true)}
+        onOpenLocation={() => setIsLocationOpen(true)}
         activeView={activeView}
         onNavigate={setActiveView}
       />
+
+      {!userLocation.isServiceable && (
+        <div className="bg-[#E53935] text-white text-xs sm:text-sm py-3 px-4 flex flex-wrap items-center justify-center gap-2 font-medium shadow">
+          <MapPinOff className="w-4 h-4 shrink-0" />
+          <span>
+            <strong>Service not available in {userLocation.label}</strong> (~{userLocation.distanceKm} km away). Delivery is currently available only in <strong>Jewar, UP</strong> (within {deliverySettings.maxDeliveryRadiusKm} km).
+          </span>
+          <button
+            onClick={() => setIsLocationOpen(true)}
+            className="underline font-bold ml-1 cursor-pointer"
+          >
+            Change Location
+          </button>
+        </div>
+      )}
 
       {!settings.acceptOnlineOrders && (
         <div className="bg-[#E53935] text-white text-xs sm:text-sm py-2.5 px-4 text-center font-medium flex items-center justify-center gap-2">
@@ -484,13 +513,24 @@ export default function App() {
       <CartDrawer
         isOpen={isCartOpen}
         items={cart}
+        userLocation={userLocation}
         restaurantSettings={settings}
         deliverySettings={deliverySettings}
         onClose={() => setIsCartOpen(false)}
+        onOpenLocation={() => setIsLocationOpen(true)}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onPlaceOrder={handlePlaceOrder}
       />
+
+      {isLocationOpen && (
+        <LocationModal
+          currentLocation={userLocation}
+          maxRadiusKm={deliverySettings.maxDeliveryRadiusKm}
+          onSelectLocation={setUserLocation}
+          onClose={() => setIsLocationOpen(false)}
+        />
+      )}
 
       {isInvoiceOpen && activeOrder && (
         <InvoiceModal

@@ -12,7 +12,7 @@ import {
   Product,
   ProductVariant,
 } from '@hc/shared-types';
-import { ShoppingBag, AlertTriangle, MapPinOff } from 'lucide-react';
+import { ShoppingBag, Smartphone, AlertTriangle, MapPinOff } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { DishCard } from './components/DishCard';
@@ -27,16 +27,6 @@ import {
   calculateEstimatedRoadKm,
   reverseGeocodePlace,
 } from './utils/location';
-
-const CATEGORY_THUMBS: Record<string, string> = {
-  ALL: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=300&q=80',
-  'cat-biryani': 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=300&q=80',
-  'cat-tandoori': 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=300&q=80',
-  'cat-rolls': 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=300&q=80',
-  'cat-curries': 'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=300&q=80',
-  'cat-breads': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=300&q=80',
-  'cat-drinks': 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=300&q=80',
-};
 
 export default function App() {
   const [settings] = useState(INITIAL_RESTAURANT_SETTINGS);
@@ -104,11 +94,16 @@ export default function App() {
 
   const popularRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLElement>(null);
+  const howRef = useRef<HTMLElement>(null);
 
-  const handleJumpToSection = (section: 'popular' | 'menu') => {
-    const target = section === 'popular' ? popularRef : menuRef;
+  const handleJumpToSection = (section: 'popular' | 'menu' | 'how') => {
+    const map = {
+      popular: popularRef,
+      menu: menuRef,
+      how: howRef,
+    };
     setTimeout(() => {
-      target.current?.scrollIntoView({ behavior: 'smooth' });
+      map[section].current?.scrollIntoView({ behavior: 'smooth' });
     }, 100);
   };
 
@@ -117,8 +112,8 @@ export default function App() {
     [products]
   );
 
-  const recommendedDishes = useMemo(
-    () => activeProducts.filter((p) => p.isBestseller),
+  const popularDishes = useMemo(
+    () => activeProducts.filter((p) => p.isBestseller).slice(0, 3),
     [activeProducts]
   );
 
@@ -299,71 +294,56 @@ export default function App() {
       ) : (
         <main className="flex-1 pb-24">
           <Hero
-            settings={settings}
             deliverySettings={deliverySettings}
             onOrderNow={() => menuRef.current?.scrollIntoView({ behavior: 'smooth' })}
           />
 
-          {/* Zomato-Style Circular Food Category Strip */}
-          <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-7 sm:pt-9">
-            <h2 className="font-display font-bold text-lg sm:text-xl uppercase tracking-tight text-[#111111] mb-3.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
-              What&apos;s on your mind?
-            </h2>
-            <div className="flex items-start gap-4 sm:gap-6 overflow-x-auto pb-2 no-scrollbar">
-              {[
-                { id: 'ALL', name: 'All Dishes' },
-                ...CATEGORIES.filter((c) => c.isActive),
-              ].map((cat) => {
-                const active = selectedCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => {
-                      setSelectedCategory(cat.id);
-                      menuRef.current?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="flex flex-col items-center gap-2 shrink-0 group cursor-pointer"
-                  >
-                    <div
-                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden p-0.5 transition-all duration-200 shadow-md ${
-                        active
-                          ? 'ring-3 ring-[#FFC107] scale-105 shadow-[0_8px_20px_rgba(255,193,7,0.35)]'
-                          : 'ring-1 ring-gray-200 group-hover:ring-[#111111]'
-                      }`}
-                    >
-                      <img
-                        src={CATEGORY_THUMBS[cat.id] || CATEGORY_THUMBS.ALL}
-                        alt={cat.name}
-                        className="w-full h-full object-cover rounded-full"
-                      />
-                    </div>
-                    <span
-                      className={`text-xs font-semibold text-center whitespace-nowrap ${
-                        active ? 'text-[#111111] font-bold' : 'text-gray-600 group-hover:text-[#111111]'
-                      }`}
-                    >
-                      {cat.name}
-                    </span>
-                  </button>
-                );
-              })}
+          {/* Popular Dishes */}
+          <section ref={popularRef} className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12">
+            <div className="flex items-end justify-between mb-5">
+              <div>
+                <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.08)]">
+                  Popular Dishes
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-500">
+                  Most ordered in Jewar
+                </p>
+              </div>
+              <button
+                onClick={() => menuRef.current?.scrollIntoView({ behavior: 'smooth' })}
+                className="text-xs sm:text-sm font-bold underline text-[#111111] cursor-pointer"
+              >
+                See full menu
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {popularDishes.map((product) => (
+                <DishCard
+                  key={product.id}
+                  product={product}
+                  cartQuantity={getProductCartQty(product.id)}
+                  onlineOrderingEnabled={settings.acceptOnlineOrders}
+                  onSelect={setActiveProduct}
+                />
+              ))}
             </div>
           </section>
 
-          {/* Zomato-Style Sticky Category & Filter Bar */}
-          <section ref={menuRef} className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
-            <div className="sticky top-[116px] md:top-16 z-30 bg-white/95 backdrop-blur-sm py-3 border-b border-gray-200 space-y-2.5">
+          {/* Zomato-Style Sticky Category & Filter Bar + Full Menu */}
+          <section ref={menuRef} className="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
+            <div className="sticky top-[116px] md:top-16 z-30 bg-white/95 backdrop-blur-sm py-3 border-b border-gray-200 space-y-3">
               {/* Category Pills */}
               <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
                 <button
                   onClick={() => setSelectedCategory('ALL')}
                   className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     selectedCategory === 'ALL'
-                      ? 'bg-[#111111] text-[#FFC107] shadow-sm'
+                      ? 'bg-[#111111] text-[#FFC107] shadow-md'
                       : 'bg-gray-100 text-[#111111] hover:bg-gray-200'
                   }`}
                 >
-                  All
+                  All Dishes
                 </button>
                 {CATEGORIES.filter((c) => c.isActive).map((cat) => (
                   <button
@@ -371,7 +351,7 @@ export default function App() {
                     onClick={() => setSelectedCategory(cat.id)}
                     className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       selectedCategory === cat.id
-                        ? 'bg-[#111111] text-[#FFC107] shadow-sm'
+                        ? 'bg-[#111111] text-[#FFC107] shadow-md'
                         : 'bg-gray-100 text-[#111111] hover:bg-gray-200'
                     }`}
                   >
@@ -383,7 +363,7 @@ export default function App() {
               {/* Filter Chips */}
               <div className="flex items-center gap-2 flex-wrap">
                 {[
-                  { id: 'ALL', label: 'All Items' },
+                  { id: 'ALL', label: 'All' },
                   { id: 'BESTSELLER', label: '★ Bestsellers' },
                   { id: 'NON_VEG', label: 'Non-Veg' },
                   { id: 'VEG', label: 'Veg / Sides' },
@@ -403,46 +383,26 @@ export default function App() {
               </div>
             </div>
 
-            {/* Recommended Section (when showing All) */}
-            {selectedCategory === 'ALL' && filterType === 'ALL' && !searchQuery.trim() && (
-              <div ref={popularRef as React.RefObject<HTMLDivElement>} className="pt-6 pb-4">
-                <h2 className="font-display font-bold text-xl sm:text-2xl uppercase tracking-tight mb-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.08)]">
-                  Recommended ({recommendedDishes.length})
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {recommendedDishes.map((product) => (
-                    <DishCard
-                      key={`rec-${product.id}`}
-                      product={product}
-                      cartQuantity={getProductCartQty(product.id)}
-                      onlineOrderingEnabled={settings.acceptOnlineOrders}
-                      onSelect={setActiveProduct}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Full Menu (2-Column Zomato Dish Rows) */}
+            {/* Menu Grid */}
             <div className="pt-6">
-              <h2 className="font-display font-bold text-xl sm:text-2xl uppercase tracking-tight mb-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.08)]">
+              <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight mb-5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.08)]">
                 {selectedCategory === 'ALL'
-                  ? 'Order Online'
+                  ? 'Full Menu'
                   : CATEGORIES.find((c) => c.id === selectedCategory)?.name}
                 <span className="text-sm font-sans font-normal text-gray-500 ml-2">
-                  ({filteredProducts.length})
+                  ({filteredProducts.length} items)
                 </span>
               </h2>
 
               {filteredProducts.length === 0 ? (
-                <div className="bg-gray-50 rounded-2xl border border-gray-200 p-10 text-center">
-                  <p className="font-bold text-base">No dishes match your search</p>
-                  <p className="text-xs text-gray-500 mt-1">
+                <div className="bg-gray-50 rounded-2xl border border-gray-200 p-10 text-center shadow-sm">
+                  <p className="font-display font-bold text-lg uppercase">No dishes found</p>
+                  <p className="text-sm text-gray-500 mt-1">
                     Try clearing your search or switching filters.
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                   {filteredProducts.map((product) => (
                     <DishCard
                       key={product.id}
@@ -454,6 +414,68 @@ export default function App() {
                   ))}
                 </div>
               )}
+            </div>
+          </section>
+
+          {/* How Ordering Works */}
+          <section ref={howRef} className="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
+            <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight mb-6 drop-shadow-[0_2px_4px_rgba(0,0,0,0.08)]">
+              How Ordering Works
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {[
+                {
+                  num: '01',
+                  title: 'Pick your dishes',
+                  desc: 'Browse the menu and choose Half/Full portions & add-ons.',
+                },
+                {
+                  num: '02',
+                  title: 'Enter your details',
+                  desc: 'Name, phone and delivery address in Jewar.',
+                },
+                {
+                  num: '03',
+                  title: 'Restaurant confirms',
+                  desc: 'We accept your order and confirm the final bill.',
+                },
+                {
+                  num: '04',
+                  title: 'Track and pay',
+                  desc: 'Follow your order live. Pay via Razorpay or Cash on Delivery.',
+                },
+              ].map((step) => (
+                <div
+                  key={step.num}
+                  className="bg-white rounded-2xl border border-gray-100 p-5 shadow-[0_8px_28px_rgba(0,0,0,0.08)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-shadow"
+                >
+                  <div className="font-display font-bold text-4xl text-[#E53935] leading-none mb-3 drop-shadow-[0_2px_6px_rgba(229,57,53,0.22)]">
+                    {step.num}
+                  </div>
+                  <h3 className="font-bold text-base text-[#111111]">{step.title}</h3>
+                  <p className="text-xs text-gray-500 mt-1 leading-relaxed">{step.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Mobile App Promo Banner */}
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-14">
+            <div className="bg-[#111111] text-white rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_16px_44px_rgba(0,0,0,0.22)]">
+              <div className="space-y-2">
+                <h3 className="font-display font-bold text-2xl sm:text-3xl uppercase drop-shadow">
+                  Hindustan Chicken Mobile App
+                </h3>
+                <p className="text-sm text-white/75 max-w-xl">
+                  Save delivery addresses, get live kitchen alerts, and reorder your favourites in one tap.
+                </p>
+              </div>
+              <div className="shrink-0">
+                <span className="inline-flex items-center gap-2 bg-[#FFC107] text-[#111111] font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow">
+                  <Smartphone className="w-4 h-4" />
+                  Android &amp; iOS Coming Soon
+                </span>
+              </div>
             </div>
           </section>
         </main>
@@ -468,7 +490,7 @@ export default function App() {
           >
             <div className="text-left">
               <div className="text-xs text-[#FFC107] font-bold uppercase tracking-wider">
-                {cartCount} {cartCount === 1 ? 'Item' : 'Items'}
+                {cartCount} {cartCount === 1 ? 'Item' : 'Items'} Added
               </div>
               <div className="text-base font-bold">₹{cartSubtotal} plus delivery</div>
             </div>
@@ -480,9 +502,9 @@ export default function App() {
         </div>
       )}
 
-      {/* Clean Restaurant Footer */}
+      {/* Footer */}
       <footer className="bg-[#111111] text-white py-8 px-4 sm:px-6 border-t border-white/10">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <div className="font-display font-bold text-lg text-[#FFC107] uppercase">
               {settings.name}
@@ -493,7 +515,7 @@ export default function App() {
             </p>
           </div>
           <div className="text-xs text-white/50">
-            © {new Date().getFullYear()} Hindustan Chicken, Jewar
+            © {new Date().getFullYear()} Hindustan Chicken. All rights reserved.
           </div>
         </div>
       </footer>

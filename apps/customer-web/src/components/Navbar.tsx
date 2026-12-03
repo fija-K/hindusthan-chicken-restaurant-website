@@ -23,7 +23,7 @@ interface NavbarProps {
   onOpenLocation: () => void;
   activeView: 'menu' | 'track';
   onNavigate: (view: 'menu' | 'track') => void;
-  onJumpToSection?: (section: 'popular' | 'menu') => void;
+  onJumpToSection?: (section: 'popular' | 'menu' | 'how') => void;
 }
 
 export function Navbar({
@@ -47,57 +47,60 @@ export function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white text-[#111111] border-b border-gray-200 shadow-[0_2px_12px_rgba(0,0,0,0.05)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2.5">
+      <header className="sticky top-0 z-40 bg-[#111111] text-white border-b border-white/10 shadow-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2.5">
           {/* Brand + Location */}
           <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
             <button
               onClick={() => onNavigate('menu')}
-              className="flex items-center gap-2 text-left group cursor-pointer shrink-0"
+              className="flex items-center gap-2.5 text-left group cursor-pointer shrink-0"
             >
-              <div className="w-9 h-9 rounded-full bg-[#111111] text-[#FFC107] font-display font-bold text-lg flex items-center justify-center tracking-tight group-hover:scale-105 transition-transform shadow-sm">
+              <div className="w-9 h-9 rounded-full bg-[#FFC107] text-[#111111] font-display font-bold text-lg flex items-center justify-center tracking-tight group-hover:scale-105 transition-transform">
                 HC
               </div>
-              <span className="hidden sm:inline font-display font-bold text-xl tracking-tight text-[#111111] uppercase">
-                Hindustan Chicken
-              </span>
+              <div className="hidden sm:block">
+                <div className="font-display font-bold text-lg tracking-wide text-[#FFC107] leading-none">
+                  HINDUSTAN CHICKEN
+                </div>
+                <div className="text-[11px] text-white/60 mt-0.5">Jewar, Uttar Pradesh</div>
+              </div>
             </button>
 
-            {/* Zomato-style Location Selector */}
+            {/* Clickable GPS Location Pill */}
             <button
               onClick={onOpenLocation}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs border transition-colors cursor-pointer max-w-[165px] sm:max-w-[230px] ${
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs border transition-colors cursor-pointer max-w-[165px] sm:max-w-[220px] ${
                 userLocation.isServiceable
-                  ? 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-[#111111]'
-                  : 'bg-red-50 hover:bg-red-100 border-red-200 text-[#E53935]'
+                  ? 'bg-white/10 hover:bg-white/15 border-white/15 text-white'
+                  : 'bg-[#E53935]/20 hover:bg-[#E53935]/30 border-[#E53935]/50 text-red-200'
               }`}
               title="Change or detect GPS location"
             >
               <MapPin
                 className={`w-3.5 h-3.5 shrink-0 ${
-                  userLocation.isServiceable ? 'text-[#E53935]' : 'text-[#E53935]'
+                  userLocation.isServiceable ? 'text-[#FFC107]' : 'text-[#E53935]'
                 }`}
               />
-              <span className="truncate font-semibold">{userLocation.label}</span>
+              <span className="truncate font-medium">{userLocation.label}</span>
               {!userLocation.isServiceable && (
                 <span className="bg-[#E53935] text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0">
                   N/A
                 </span>
               )}
-              <ChevronDown className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+              <ChevronDown className="w-3.5 h-3.5 text-white/60 shrink-0" />
             </button>
           </div>
 
           {/* Desktop Search Bar */}
           {activeView === 'menu' && (
-            <div className="hidden md:flex flex-1 max-w-sm relative">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <div className="hidden md:flex flex-1 max-w-md relative">
+              <Search className="w-4 h-4 text-white/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Search biryani, tandoori, rolls..."
-                className="w-full bg-gray-100/80 hover:bg-gray-100 focus:bg-white text-[#111111] placeholder:text-gray-400 pl-10 pr-4 py-2 rounded-xl text-sm border border-transparent focus:border-gray-300 outline-none transition-all"
+                placeholder="Search for biryani, tandoori, rolls..."
+                className="w-full bg-white/10 hover:bg-white/15 focus:bg-white text-white focus:text-[#111111] placeholder:text-white/50 focus:placeholder:text-gray-400 pl-10 pr-4 py-2 rounded-xl text-sm outline-none transition-colors"
               />
             </div>
           )}
@@ -105,11 +108,22 @@ export function Navbar({
           {/* Actions + Hamburger */}
           <div className="flex items-center gap-2 shrink-0">
             <button
+              onClick={() => onNavigate('menu')}
+              className={`hidden md:flex px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer items-center gap-1.5 ${
+                activeView === 'menu'
+                  ? 'text-[#FFC107] bg-white/10'
+                  : 'text-white/80 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              Menu
+            </button>
+
+            <button
               onClick={() => onNavigate('track')}
-              className={`hidden md:block px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+              className={`hidden md:block px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                 activeView === 'track'
-                  ? 'text-[#111111] bg-gray-100'
-                  : 'text-gray-600 hover:text-[#111111] hover:bg-gray-50'
+                  ? 'text-[#FFC107] bg-white/10'
+                  : 'text-white/80 hover:text-white hover:bg-white/5'
               }`}
             >
               Track Order
@@ -127,7 +141,7 @@ export function Navbar({
             <button
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-[#111111] cursor-pointer"
+              className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
             >
               <MenuIcon className="w-5 h-5" />
             </button>
@@ -138,13 +152,13 @@ export function Navbar({
         {activeView === 'menu' && (
           <div className="md:hidden px-4 pb-3">
             <div className="relative">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-white/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search biryani, tandoori, rolls..."
-                className="w-full bg-gray-100 text-[#111111] placeholder:text-gray-400 pl-10 pr-4 py-2.5 rounded-xl text-sm outline-none"
+                className="w-full bg-white/10 text-white placeholder:text-white/50 pl-10 pr-4 py-2.5 rounded-xl text-sm outline-none"
               />
             </div>
           </div>
@@ -211,7 +225,7 @@ export function Navbar({
                 }
                 className="w-full flex items-center justify-between py-3.5 border-b border-white/10 font-display font-bold text-2xl uppercase tracking-wide text-left hover:text-[#FFC107] cursor-pointer"
               >
-                <span>Order Menu</span>
+                <span>Full Menu</span>
                 <ArrowRight className="w-5 h-5 text-[#FFC107]" />
               </button>
 
@@ -224,7 +238,20 @@ export function Navbar({
                 }
                 className="w-full flex items-center justify-between py-3.5 border-b border-white/10 font-display font-bold text-2xl uppercase tracking-wide text-left hover:text-[#FFC107] cursor-pointer"
               >
-                <span>Recommended</span>
+                <span>Popular Dishes</span>
+                <ArrowRight className="w-5 h-5 text-[#FFC107]" />
+              </button>
+
+              <button
+                onClick={() =>
+                  handleMobileNav(() => {
+                    onNavigate('menu');
+                    onJumpToSection?.('how');
+                  })
+                }
+                className="w-full flex items-center justify-between py-3.5 border-b border-white/10 font-display font-bold text-2xl uppercase tracking-wide text-left hover:text-[#FFC107] cursor-pointer"
+              >
+                <span>How Ordering Works</span>
                 <ArrowRight className="w-5 h-5 text-[#FFC107]" />
               </button>
 

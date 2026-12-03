@@ -1,81 +1,69 @@
-import { ArrowRight, Bike, Flame } from 'lucide-react';
-import { DeliverySettings } from '@hc/shared-types';
+import { Clock, MapPin, Star, Bike } from 'lucide-react';
+import { DeliverySettings, RestaurantSettings } from '@hc/shared-types';
 
 interface HeroProps {
+  settings: RestaurantSettings;
   deliverySettings: DeliverySettings;
   onOrderNow: () => void;
 }
 
-export function Hero({ deliverySettings, onOrderNow }: HeroProps) {
+export function Hero({ settings, deliverySettings, onOrderNow }: HeroProps) {
   return (
-    <section className="bg-[#111111] text-white rounded-b-[2rem] sm:rounded-b-[2.5rem] overflow-hidden shadow-[0_14px_40px_rgba(0,0,0,0.22)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-14 grid lg:grid-cols-12 gap-7 sm:gap-10 items-center">
-        {/* Left Copy */}
-        <div className="lg:col-span-7 space-y-4 sm:space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFC107]/15 border border-[#FFC107]/30 text-[#FFC107] text-[11px] sm:text-xs font-semibold tracking-wider uppercase">
-            <Flame className="w-3.5 h-3.5 shrink-0" />
-            Jewar, Uttar Pradesh
-          </div>
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
+      {/* Zomato-style Restaurant Header + Photographic Banner */}
+      <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-[0_14px_40px_rgba(0,0,0,0.16)] bg-[#111111]">
+        <img
+          src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=1400&q=85"
+          alt="Hindustan Chicken — Charcoal Tandoori & Dum Biryani"
+          className="w-full h-56 sm:h-72 lg:h-80 object-cover opacity-75"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/20" />
 
-          <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.03] tracking-tight uppercase drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]">
-            Fresh Off The <span className="text-[#FFC107]">Tandoor,</span>
+        {/* Top-right Zomato-style Rating Box */}
+        <div className="absolute top-4 right-4 bg-white rounded-xl overflow-hidden shadow-lg text-center min-w-[68px]">
+          <div className="bg-emerald-700 text-white px-2.5 py-1 flex items-center justify-center gap-1 font-bold text-sm">
+            <span>4.8</span>
+            <Star className="w-3.5 h-3.5 fill-white" />
+          </div>
+          <div className="px-2 py-1 text-[10px] font-semibold text-gray-600 leading-tight">
+            Delivery
             <br />
-            Straight To Your Door.
-          </h1>
-
-          <p className="text-white/80 text-sm sm:text-lg max-w-xl leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
-            Order Chicken Dum Biryani, charcoal-grilled Tandoori, and Rumali Rolls directly from our kitchen.
-          </p>
-
-          <div className="inline-flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl text-xs font-medium text-white/90">
-            <Bike className="w-4 h-4 text-[#FFC107] shrink-0" />
-            <span>
-              Free delivery on ₹{deliverySettings.freeDeliveryMinOrder}+ within{' '}
-              {deliverySettings.freeDeliveryRadiusKm} km
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
-              onClick={onOrderNow}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-[#FFC107] hover:bg-[#ffb300] text-[#111111] font-bold px-6 py-3.5 rounded-xl text-sm sm:text-base transition-all shadow-lg cursor-pointer"
-            >
-              Order Now
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              onClick={onOrderNow}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-transparent hover:bg-white/10 text-white border border-white/25 font-semibold px-6 py-3.5 rounded-xl text-sm sm:text-base transition-all cursor-pointer"
-            >
-              View Menu
-            </button>
+            Rated
           </div>
         </div>
 
-        {/* Right Hero Dish Photo */}
-        <div className="lg:col-span-5">
-          <div className="relative rounded-3xl overflow-hidden border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.6)] aspect-[16/11] sm:aspect-[4/3] group">
-            <img
-              src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=1000&q=85"
-              alt="Hindustan Chicken Dum Biryani"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-            <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2">
-              <div>
-                <span className="inline-block bg-[#FFC107] text-[#111111] text-[10px] font-bold uppercase px-2 py-0.5 rounded mb-1">
-                  Bestseller
-                </span>
-                <p className="font-display font-bold text-xl tracking-wide uppercase text-white drop-shadow">
-                  Chicken Dum Biryani
-                </p>
-                <p className="text-xs text-white/75">Slow-cooked basmati with whole spices</p>
-              </div>
-              <div className="bg-white text-[#111111] font-bold px-3 py-1.5 rounded-xl text-sm shadow-md shrink-0">
-                ₹180+
-              </div>
+        {/* Bottom Editorial Quote + Restaurant Info */}
+        <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <h1 className="font-display font-bold text-3xl sm:text-5xl text-white uppercase leading-[1.02] tracking-tight drop-shadow-[0_6px_16px_rgba(0,0,0,0.85)]">
+              Fresh Off The <span className="text-[#FFC107]">Tandoor,</span> Straight To Your Door.
+            </h1>
+            <p className="text-white/85 text-xs sm:text-sm font-medium drop-shadow-[0_2px_6px_rgba(0,0,0,0.8)]">
+              Chicken Dum Biryani • Charcoal Tandoori • Rumali Rolls • North Indian Curries
+            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] sm:text-xs text-white/80 pt-0.5">
+              <span className="flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 text-[#FFC107]" />
+                Main Market Road, Jewar, UP
+              </span>
+              <span className="flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-[#FFC107]" />
+                {settings.openingHours}
+              </span>
+              <span className="flex items-center gap-1">
+                <Bike className="w-3.5 h-3.5 text-[#FFC107]" />
+                Free delivery ₹{deliverySettings.freeDeliveryMinOrder}+ (within{' '}
+                {deliverySettings.freeDeliveryRadiusKm} km)
+              </span>
             </div>
           </div>
+
+          <button
+            onClick={onOrderNow}
+            className="sm:shrink-0 bg-[#FFC107] hover:bg-[#ffb300] text-[#111111] font-bold px-5 py-3 rounded-xl text-sm shadow-lg cursor-pointer self-start sm:self-end"
+          >
+            Browse Menu
+          </button>
         </div>
       </div>
     </section>

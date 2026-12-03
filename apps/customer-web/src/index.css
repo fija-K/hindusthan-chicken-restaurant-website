@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Oswald", sans-serif;
+  --font-sans: "DM Sans", sans-serif;
+  --color-hc-gold: #FFC107;
+  --color-hc-dark: #111111;
+  --color-hc-cream: #FFF9EB;
+  --color-hc-red: #E53935;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-hc-cream);
+  color: var(--color-hc-dark);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}

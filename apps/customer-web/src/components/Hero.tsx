@@ -4,9 +4,16 @@ import { DeliverySettings } from '@hc/shared-types';
 interface HeroProps {
   deliverySettings: DeliverySettings;
   onOrderNow: () => void;
+  onOpenFeaturedDish: () => void;
+  onOpenLocation: () => void;
 }
 
-export function Hero({ deliverySettings, onOrderNow }: HeroProps) {
+export function Hero({
+  deliverySettings,
+  onOrderNow,
+  onOpenFeaturedDish,
+  onOpenLocation,
+}: HeroProps) {
   return (
     <section className="bg-[#111111] text-white rounded-b-[2rem] sm:rounded-b-[2.5rem] overflow-hidden shadow-[0_14px_40px_rgba(0,0,0,0.22)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-14 grid lg:grid-cols-12 gap-7 sm:gap-10 items-center">
@@ -27,13 +34,17 @@ export function Hero({ deliverySettings, onOrderNow }: HeroProps) {
             Order Chicken Dum Biryani, charcoal-grilled Tandoori, and Rumali Rolls directly from our kitchen.
           </p>
 
-          <div className="inline-flex items-center gap-2 bg-white/10 px-3.5 py-2 rounded-xl text-xs font-medium text-white/90">
+          <button
+            type="button"
+            onClick={onOpenLocation}
+            className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 px-3.5 py-2 rounded-xl text-xs font-medium text-white/90 transition-colors cursor-pointer"
+          >
             <Bike className="w-4 h-4 text-[#FFC107] shrink-0" />
             <span>
               Free delivery on ₹{deliverySettings.freeDeliveryMinOrder}+ within{' '}
               {deliverySettings.freeDeliveryRadiusKm} km
             </span>
-          </div>
+          </button>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
@@ -52,9 +63,13 @@ export function Hero({ deliverySettings, onOrderNow }: HeroProps) {
           </div>
         </div>
 
-        {/* Right Hero Dish Photo */}
+        {/* Right Hero Dish Photo — Clickable to open Dish Detail */}
         <div className="lg:col-span-5">
-          <div className="relative rounded-3xl overflow-hidden border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.6)] aspect-[16/11] sm:aspect-[4/3] group">
+          <button
+            type="button"
+            onClick={onOpenFeaturedDish}
+            className="w-full text-left relative rounded-3xl overflow-hidden border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.6)] aspect-[16/11] sm:aspect-[4/3] group cursor-pointer block"
+          >
             <img
               src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=1000&q=85"
               alt="Hindustan Chicken Dum Biryani"
@@ -75,7 +90,7 @@ export function Hero({ deliverySettings, onOrderNow }: HeroProps) {
                 ₹180+
               </div>
             </div>
-          </div>
+          </button>
         </div>
       </div>
     </section>

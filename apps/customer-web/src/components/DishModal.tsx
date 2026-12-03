@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { X, Check, Minus, Plus } from 'lucide-react';
+import { X, Check, Minus, Plus, Star, Clock } from 'lucide-react';
 import { Addon, Product, ProductVariant } from '@hc/shared-types';
 
 interface DishModalProps {
   product: Product;
+  onlineOrderingEnabled?: boolean;
   onClose: () => void;
   onAddToCart: (
     product: Product,
@@ -14,7 +15,13 @@ interface DishModalProps {
   ) => void;
 }
 
-export function DishModal({ product, onClose, onAddToCart }: DishModalProps) {
+export function DishModal({
+  product,
+  onlineOrderingEnabled = true,
+  onClose,
+  onAddToCart,
+}: DishModalProps) {
+  const canOrder = product.isAvailable && onlineOrderingEnabled;
   const defaultVariant = product.variants.find((v) => v.isDefault) || product.variants[0];
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant>(defaultVariant);
   const [selectedAddons, setSelectedAddons] = useState<Addon[]>([]);
@@ -50,11 +57,22 @@ export function DishModal({ product, onClose, onAddToCart }: DishModalProps) {
           >
             <X className="w-5 h-5" />
           </button>
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 text-white">
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4 text-white">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="inline-flex items-center gap-1 bg-emerald-700 text-white text-[11px] font-bold px-2 py-0.5 rounded-md">
+                {product.rating.toFixed(1)}
+                <Star className="w-3 h-3 fill-white" />
+              </span>
+              <span className="text-[11px] text-white/80">({product.ratingCount} ratings)</span>
+              <span className="inline-flex items-center gap-1 text-[11px] text-white/80 ml-auto">
+                <Clock className="w-3 h-3 text-[#FFC107]" />
+                {product.prepTimeMins} mins
+              </span>
+            </div>
             <h2 className="font-display font-bold text-2xl uppercase tracking-wide">
               {product.name}
             </h2>
-            <p className="text-xs text-white/80 line-clamp-1">{product.description}</p>
+            <p className="text-xs text-white/85 mt-0.5 leading-relaxed">{product.description}</p>
           </div>
         </div>
 
@@ -181,13 +199,20 @@ export function DishModal({ product, onClose, onAddToCart }: DishModalProps) {
 
           <button
             type="button"
+            disabled={!canOrder}
             onClick={() => {
               onAddToCart(product, selectedVariant, selectedAddons, quantity, notes);
               onClose();
             }}
-            className="flex-1 bg-[#FFC107] hover:bg-[#ffb300] text-[#111111] font-bold py-3 px-4 rounded-xl text-sm flex items-center justify-between shadow-sm cursor-pointer"
+            className="flex-1 bg-[#FFC107] hover:bg-[#ffb300] disabled:bg-gray-200 disabled:text-gray-500 text-[#111111] font-bold py-3 px-4 rounded-xl text-sm flex items-center justify-between shadow-sm cursor-pointer disabled:cursor-not-allowed"
           >
-            <span>Add Item to Cart</span>
+            <span>
+              {!product.isAvailable
+                ? 'Currently Sold Out'
+                : !onlineOrderingEnabled
+                ? 'Ordering Paused'
+                : 'Add Item to Cart'}
+            </span>
             <span>₹{lineTotal}</span>
           </button>
         </div>

@@ -3,6 +3,8 @@ import { Order, OrderStatus } from '@hc/shared-types';
 
 interface OrderTrackingProps {
   order: Order;
+  orders?: Order[];
+  onSelectOrder?: (orderId: string) => void;
   onOpenReceipt: () => void;
   onBackToMenu: () => void;
 }
@@ -28,6 +30,8 @@ const STATUS_DESCRIPTIONS: Record<OrderStatus, string> = {
 
 export function OrderTracking({
   order,
+  orders = [],
+  onSelectOrder,
   onOpenReceipt,
   onBackToMenu,
 }: OrderTrackingProps) {
@@ -37,6 +41,23 @@ export function OrderTracking({
 
   return (
     <div className="max-w-lg mx-auto px-4 py-8 space-y-6">
+      {orders.length > 1 && onSelectOrder && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          {orders.map((o) => (
+            <button
+              key={o.id}
+              onClick={() => onSelectOrder(o.id)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition-all cursor-pointer ${
+                o.id === order.id
+                  ? 'bg-[#111111] text-[#FFC107] border-[#111111]'
+                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
+              }`}
+            >
+              #{o.id} • {o.status.replace(/_/g, ' ')}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">Order ID</p>

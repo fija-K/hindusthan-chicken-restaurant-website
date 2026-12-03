@@ -118,17 +118,6 @@ export function Navbar({
           {/* Actions + Hamburger */}
           <div className="flex items-center gap-2 shrink-0">
             <button
-              onClick={() => onNavigate('menu')}
-              className={`hidden md:flex px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer items-center gap-1.5 ${
-                activeView === 'menu'
-                  ? 'text-[#FFC107] bg-white/10'
-                  : 'text-white/80 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              Menu
-            </button>
-
-            <button
               onClick={() => onNavigate('track')}
               className={`hidden md:block px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                 activeView === 'track'
@@ -259,19 +248,6 @@ export function Navbar({
                 className="w-full flex items-center justify-between py-3.5 border-b border-white/10 font-display font-bold text-2xl uppercase tracking-wide text-left hover:text-[#FFC107] cursor-pointer"
               >
                 <span>Popular Dishes</span>
-                <ArrowRight className="w-5 h-5 text-[#FFC107]" />
-              </button>
-
-              <button
-                onClick={() =>
-                  handleMobileNav(() => {
-                    onNavigate('menu');
-                    onJumpToSection?.('how');
-                  })
-                }
-                className="w-full flex items-center justify-between py-3.5 border-b border-white/10 font-display font-bold text-2xl uppercase tracking-wide text-left hover:text-[#FFC107] cursor-pointer"
-              >
-                <span>How Ordering Works</span>
                 <ArrowRight className="w-5 h-5 text-[#FFC107]" />
               </button>
 

@@ -293,6 +293,8 @@ export default function App() {
         <main className="flex-1 bg-white">
           <OrderTracking
             order={activeOrder}
+            orders={orders}
+            onSelectOrder={setActiveOrderId}
             onOpenReceipt={() => setIsInvoiceOpen(true)}
             onBackToMenu={() => setActiveView('menu')}
           />
@@ -302,6 +304,8 @@ export default function App() {
           <Hero
             deliverySettings={deliverySettings}
             onOrderNow={() => menuRef.current?.scrollIntoView({ behavior: 'smooth' })}
+            onOpenFeaturedDish={() => setActiveProduct(products[0])}
+            onOpenLocation={() => setIsLocationOpen(true)}
           />
 
           {/* Zomato-Style Circular Food Category Strip */}
@@ -525,6 +529,7 @@ export default function App() {
       {activeProduct && (
         <DishModal
           product={activeProduct}
+          onlineOrderingEnabled={settings.acceptOnlineOrders}
           onClose={() => setActiveProduct(null)}
           onAddToCart={handleAddToCart}
         />

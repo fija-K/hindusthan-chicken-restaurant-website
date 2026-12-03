@@ -19,7 +19,8 @@ export function DishCard({
 
   return (
     <div
-      className={`bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-[0_8px_28px_rgba(0,0,0,0.08)] hover:shadow-[0_14px_36px_rgba(0,0,0,0.14)] transition-all duration-300 flex flex-col justify-between ${
+      onClick={() => onSelect(product)}
+      className={`bg-white rounded-2xl border border-gray-100 hover:border-[#FFC107]/70 overflow-hidden shadow-[0_8px_28px_rgba(0,0,0,0.08)] hover:shadow-[0_14px_36px_rgba(0,0,0,0.14)] transition-all duration-300 flex flex-col justify-between cursor-pointer ${
         !product.isAvailable ? 'opacity-75' : ''
       }`}
     >
@@ -94,7 +95,10 @@ export function DishCard({
 
           <button
             disabled={!canOrder}
-            onClick={() => onSelect(product)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect(product);
+            }}
             className={`min-h-[40px] px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-1 transition-all cursor-pointer ${
               !canOrder
                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed'

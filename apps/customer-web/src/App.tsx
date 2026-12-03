@@ -22,6 +22,7 @@ import { OrderTracking } from './components/OrderTracking';
 import { InvoiceModal } from './components/InvoiceModal';
 import { LocationModal } from './components/LocationModal';
 import { SearchOverlay } from './components/SearchOverlay';
+import { CustomerProfile, WelcomeLogin } from './components/WelcomeLogin';
 import {
   RESTAURANT_COORDS,
   UserLocation,
@@ -43,6 +44,40 @@ export default function App() {
   const [settings] = useState(INITIAL_RESTAURANT_SETTINGS);
   const [deliverySettings] = useState(INITIAL_DELIVERY_SETTINGS);
   const [products] = useState(INITIAL_PRODUCTS);
+
+  const [customer, setCustomer] = useState<CustomerProfile | null>(() => {
+    try {
+      const saved = localStorage.getItem('hc_customer');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [showWelcome, setShowWelcome] = useState<boolean>(() => {
+    try {
+      return !localStorage.getItem('hc_customer') && !sessionStorage.getItem('hc_guest');
+    } catch {
+      return true;
+    }
+  });
+
+  const handleLogin = (profile: CustomerProfile) => {
+    setCustomer(profile);
+    localStorage.setItem('hc_customer', JSON.stringify(profile));
+    setShowWelcome(false);
+  };
+
+  const handleSkipWelcome = () => {
+    sessionStorage.setItem('hc_guest', '1');
+    setShowWelcome(false);
+  };
+
+  const handleLogout = () => {
+    setCustomer(null);
+    localStorage.removeItem('hc_customer');
+    sessionStorage.removeItem('hc_guest');
+    setShowWelcome(true);
+  };
 
   const [activeView, setActiveView] = useState<'menu' | 'track'>('menu');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
@@ -254,16 +289,23 @@ export default function App() {
 
   const activeOrder = orders.find((o) => o.id === activeOrderId) || orders[0];
 
+  if (showWelcome) {
+    return <WelcomeLogin onLogin={handleLogin} onSkip={handleSkipWelcome} />;
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Navbar
         settings={settings}
+        customer={customer}
         userLocation={userLocation}
         cartCount={cartCount}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenLocation={() => setIsLocationOpen(true)}
+        onOpenLogin={() => setShowWelcome(true)}
+        onLogout={handleLogout}
         activeView={activeView}
         onNavigate={setActiveView}
         onJumpToSection={handleJumpToSection}
@@ -542,6 +584,7 @@ export default function App() {
       <CartDrawer
         isOpen={isCartOpen}
         items={cart}
+        customer={customer}
         userLocation={userLocation}
         restaurantSettings={settings}
         deliverySettings={deliverySettings}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   X,
   Minus,
@@ -18,10 +18,12 @@ import {
   RestaurantSettings,
 } from '@hc/shared-types';
 import { UserLocation } from '../utils/location';
+import { CustomerProfile } from './WelcomeLogin';
 
 interface CartDrawerProps {
   isOpen: boolean;
   items: CartItem[];
+  customer: CustomerProfile | null;
   userLocation: UserLocation;
   restaurantSettings: RestaurantSettings;
   deliverySettings: DeliverySettings;
@@ -44,6 +46,7 @@ interface CartDrawerProps {
 export function CartDrawer({
   isOpen,
   items,
+  customer,
   userLocation,
   restaurantSettings,
   deliverySettings,
@@ -53,9 +56,16 @@ export function CartDrawer({
   onRemoveItem,
   onPlaceOrder,
 }: CartDrawerProps) {
-  const [customerName, setCustomerName] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
+  const [customerName, setCustomerName] = useState(customer?.name || '');
+  const [customerPhone, setCustomerPhone] = useState(customer?.phone || '');
   const [deliveryAddress, setDeliveryAddress] = useState('');
+
+  useEffect(() => {
+    if (customer) {
+      if (!customerName) setCustomerName(customer.name);
+      if (!customerPhone) setCustomerPhone(customer.phone);
+    }
+  }, [customer, customerName, customerPhone]);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
     restaurantSettings.codEnabled ? 'COD' : 'RAZORPAY'
   );

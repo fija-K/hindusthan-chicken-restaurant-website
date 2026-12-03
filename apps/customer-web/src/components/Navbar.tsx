@@ -13,15 +13,19 @@ import {
 } from 'lucide-react';
 import { RestaurantSettings } from '@hc/shared-types';
 import { UserLocation } from '../utils/location';
+import { CustomerProfile } from './WelcomeLogin';
 
 interface NavbarProps {
   settings: RestaurantSettings;
+  customer: CustomerProfile | null;
   userLocation: UserLocation;
   cartCount: number;
   searchQuery: string;
   onSearchChange: (q: string) => void;
   onOpenCart: () => void;
   onOpenLocation: () => void;
+  onOpenLogin: () => void;
+  onLogout: () => void;
   activeView: 'menu' | 'track';
   onNavigate: (view: 'menu' | 'track') => void;
   onJumpToSection?: (section: 'popular' | 'menu' | 'how') => void;
@@ -29,12 +33,15 @@ interface NavbarProps {
 
 export function Navbar({
   settings,
+  customer,
   userLocation,
   cartCount,
   searchQuery,
   onSearchChange,
   onOpenCart,
   onOpenLocation,
+  onOpenLogin,
+  onLogout,
   activeView,
   onNavigate,
   onJumpToSection,
@@ -207,6 +214,34 @@ export function Navbar({
         {/* Drawer Body */}
         <div className="flex-1 overflow-y-auto px-6 py-8 flex flex-col justify-between gap-8">
           <div className="space-y-6">
+            {/* Customer Profile / Sign In */}
+            <div className="bg-white/10 border border-white/15 rounded-2xl p-4 flex items-center justify-between">
+              {customer ? (
+                <>
+                  <div>
+                    <div className="text-sm font-bold text-white">{customer.name}</div>
+                    <div className="text-xs text-white/65">{customer.phone}</div>
+                  </div>
+                  <button
+                    onClick={() => handleMobileNav(onLogout)}
+                    className="text-xs font-bold text-[#FFC107] underline cursor-pointer"
+                  >
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="text-sm text-white/80">Browsing as Guest</div>
+                  <button
+                    onClick={() => handleMobileNav(onOpenLogin)}
+                    className="bg-[#FFC107] text-[#111111] font-bold px-3.5 py-1.5 rounded-xl text-xs cursor-pointer"
+                  >
+                    Sign In
+                  </button>
+                </>
+              )}
+            </div>
+
             {/* Location Box */}
             <button
               onClick={() => handleMobileNav(onOpenLocation)}

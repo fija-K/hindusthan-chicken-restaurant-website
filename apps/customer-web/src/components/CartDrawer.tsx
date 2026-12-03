@@ -9,6 +9,7 @@ import {
   CreditCard,
   AlertCircle,
   ShoppingBag,
+  Loader2,
 } from 'lucide-react';
 import {
   CartItem,
@@ -59,6 +60,7 @@ export function CartDrawer({
     restaurantSettings.codEnabled ? 'COD' : 'RAZORPAY'
   );
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
@@ -100,16 +102,20 @@ export function CartDrawer({
       return;
     }
     setError('');
-    onPlaceOrder({
-      customerName: customerName.trim(),
-      customerPhone: customerPhone.trim(),
-      deliveryAddress: deliveryAddress.trim(),
-      distanceKm,
-      paymentMethod,
-      subtotal,
-      deliveryFee: estimatedDeliveryFee,
-      grandTotal,
-    });
+    setIsSubmitting(true);
+    setTimeout(() => {
+      setIsSubmitting(false);
+      onPlaceOrder({
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        deliveryAddress: deliveryAddress.trim(),
+        distanceKm,
+        paymentMethod,
+        subtotal,
+        deliveryFee: estimatedDeliveryFee,
+        grandTotal,
+      });
+    }, 700);
   };
 
   return (
@@ -322,14 +328,21 @@ export function CartDrawer({
 
             <button
               type="submit"
-              disabled={!restaurantSettings.acceptOnlineOrders || isOutOfRadius}
-              className="w-full bg-[#111111] hover:bg-black disabled:bg-gray-300 text-[#FFC107] disabled:text-gray-500 font-bold py-3.5 rounded-xl text-sm shadow-lg transition-all cursor-pointer"
+              disabled={!restaurantSettings.acceptOnlineOrders || isOutOfRadius || isSubmitting}
+              className="w-full bg-[#111111] hover:bg-black disabled:bg-gray-300 text-[#FFC107] disabled:text-gray-500 font-bold py-3.5 rounded-xl text-sm shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
             >
-              {isOutOfRadius
-                ? 'Service Not Available in Your Area'
-                : paymentMethod === 'RAZORPAY'
-                ? `Pay ₹${grandTotal} with Razorpay`
-                : `Place Order (COD) • ₹${grandTotal}`}
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {paymentMethod === 'RAZORPAY' ? 'Opening Razorpay...' : 'Placing your order...'}
+                </>
+              ) : isOutOfRadius ? (
+                'Service Not Available in Your Area'
+              ) : paymentMethod === 'RAZORPAY' ? (
+                `Pay ₹${grandTotal} with Razorpay`
+              ) : (
+                `Place Order (COD) • ₹${grandTotal}`
+              )}
             </button>
           </form>
         )}

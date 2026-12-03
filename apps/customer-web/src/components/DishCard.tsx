@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Plus, Star, Clock } from 'lucide-react';
 import { Product } from '@hc/shared-types';
 
@@ -14,6 +15,7 @@ export function DishCard({
   onlineOrderingEnabled,
   onSelect,
 }: DishCardProps) {
+  const [imgLoaded, setImgLoaded] = useState(false);
   const defaultVariant = product.variants.find((v) => v.isDefault) || product.variants[0];
   const canOrder = product.isAvailable && onlineOrderingEnabled;
 
@@ -24,14 +26,18 @@ export function DishCard({
         !product.isAvailable ? 'opacity-75' : ''
       }`}
     >
-      {/* Image + Badges */}
+      {/* Image + Shimmer Loader + Badges */}
       <div className="relative aspect-[16/10] bg-gray-100 overflow-hidden">
+        {!imgLoaded && (
+          <div className="absolute inset-0 bg-gray-200 animate-pulse" />
+        )}
         <img
           src={product.imageUrl}
           alt={product.name}
-          className={`w-full h-full object-cover transition-transform duration-300 ${
-            canOrder ? 'hover:scale-105' : 'grayscale-[40%]'
-          }`}
+          onLoad={() => setImgLoaded(true)}
+          className={`w-full h-full object-cover transition-all duration-300 ${
+            imgLoaded ? 'opacity-100' : 'opacity-0'
+          } ${canOrder ? 'hover:scale-105' : 'grayscale-[40%]'}`}
         />
 
         {/* Top-left Veg/Non-Veg + Bestseller */}

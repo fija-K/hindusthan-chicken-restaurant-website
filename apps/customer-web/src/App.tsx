@@ -12,7 +12,7 @@ import {
   Product,
   ProductVariant,
 } from '@hc/shared-types';
-import { ShoppingBag, AlertTriangle, MapPinOff } from 'lucide-react';
+import { ShoppingBag, AlertTriangle, MapPinOff, CheckCircle2 } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { DishCard } from './components/DishCard';
@@ -52,6 +52,7 @@ export default function App() {
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const [userLocation, setUserLocation] = useState<UserLocation>({
     label: 'Detecting location...',
@@ -173,6 +174,9 @@ export default function App() {
       }
       return [...prev, { cartItemId, product, variant, selectedAddons, quantity, notes }];
     });
+
+    setToastMessage(`Added ${quantity}× ${product.name} to cart`);
+    setTimeout(() => setToastMessage(null), 2400);
   };
 
   const handleUpdateQty = (cartItemId: string, delta: number) => {
@@ -563,6 +567,14 @@ export default function App() {
           settings={settings}
           onClose={() => setIsInvoiceOpen(false)}
         />
+      )}
+
+      {/* Subtle Add-to-Cart Toast */}
+      {toastMessage && (
+        <div className="fixed top-20 right-4 z-50 bg-[#111111] text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-2xl border border-[#FFC107]/40 flex items-center gap-2 animate-fade-in">
+          <CheckCircle2 className="w-4 h-4 text-[#FFC107] shrink-0" />
+          <span>{toastMessage}</span>
+        </div>
       )}
     </div>
   );

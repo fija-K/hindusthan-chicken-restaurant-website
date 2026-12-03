@@ -9,6 +9,7 @@ import {
   X,
   Phone,
   ArrowRight,
+  Loader2,
 } from 'lucide-react';
 import { RestaurantSettings } from '@hc/shared-types';
 import { UserLocation } from '../utils/location';
@@ -76,11 +77,15 @@ export function Navbar({
               }`}
               title="Change or detect GPS location"
             >
-              <MapPin
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  userLocation.isServiceable ? 'text-[#FFC107]' : 'text-[#E53935]'
-                }`}
-              />
+              {userLocation.label === 'Detecting location...' ? (
+                <Loader2 className="w-3.5 h-3.5 shrink-0 text-[#FFC107] animate-spin" />
+              ) : (
+                <MapPin
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    userLocation.isServiceable ? 'text-[#FFC107]' : 'text-[#E53935]'
+                  }`}
+                />
+              )}
               <span className="truncate font-medium">{userLocation.label}</span>
               {!userLocation.isServiceable && (
                 <span className="bg-[#E53935] text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase shrink-0">

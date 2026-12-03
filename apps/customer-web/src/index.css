@@ -5,16 +5,23 @@
   --font-sans: "DM Sans", sans-serif;
   --color-hc-gold: #FFC107;
   --color-hc-dark: #111111;
-  --color-hc-cream: #FFF9EB;
   --color-hc-red: #E53935;
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-hc-cream);
+  background-color: #ffffff;
   color: var(--color-hc-dark);
 }
 
 .font-display {
   font-family: var(--font-display);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

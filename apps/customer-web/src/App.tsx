@@ -8,12 +8,11 @@ import {
   INITIAL_PRODUCTS,
   INITIAL_RESTAURANT_SETTINGS,
   Order,
-  OrderStatus,
   PaymentMethod,
   Product,
   ProductVariant,
 } from '@hc/shared-types';
-import { ShoppingBag, Smartphone, Sparkles, AlertTriangle, MapPinOff } from 'lucide-react';
+import { ShoppingBag, Smartphone, AlertTriangle, MapPinOff } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { DishCard } from './components/DishCard';
@@ -28,14 +27,6 @@ import {
   calculateEstimatedRoadKm,
   reverseGeocodePlace,
 } from './utils/location';
-
-const NEXT_STATUS_MAP: Partial<Record<OrderStatus, OrderStatus>> = {
-  PENDING: 'CONFIRMED',
-  CONFIRMED: 'PREPARING',
-  PREPARING: 'OUT_FOR_DELIVERY',
-  READY_FOR_PICKUP: 'OUT_FOR_DELIVERY',
-  OUT_FOR_DELIVERY: 'DELIVERED',
-};
 
 export default function App() {
   const [settings] = useState(INITIAL_RESTAURANT_SETTINGS);
@@ -88,7 +79,6 @@ export default function App() {
         });
       },
       () => {
-        // Permission denied or dismissed: fallback to default and let user pick manually
         setUserLocation((prev) => ({
           ...prev,
           label: 'Jewar, Uttar Pradesh',
@@ -102,7 +92,20 @@ export default function App() {
   const [activeOrderId, setActiveOrderId] = useState<string>(INITIAL_ORDERS[0].id);
   const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
 
-  const menuRef = useRef<HTMLDivElement>(null);
+  const popularRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+  const howRef = useRef<HTMLElement>(null);
+
+  const handleJumpToSection = (section: 'popular' | 'menu' | 'how') => {
+    const map = {
+      popular: popularRef,
+      menu: menuRef,
+      how: howRef,
+    };
+    setTimeout(() => {
+      map[section].current?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  };
 
   const activeProducts = useMemo(
     () => products.filter((p) => p.isActive),
@@ -239,32 +242,10 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSimulateNextStep = (orderId: string) => {
-    setOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== orderId) return o;
-        const nextStatus = NEXT_STATUS_MAP[o.status];
-        if (!nextStatus) return o;
-        return {
-          ...o,
-          status: nextStatus,
-          paymentStatus:
-            nextStatus === 'DELIVERED' && o.paymentMethod === 'COD'
-              ? 'PAID'
-              : o.paymentStatus,
-          statusHistory: [
-            ...o.statusHistory,
-            { status: nextStatus, timestamp: new Date().toISOString() },
-          ],
-        };
-      })
-    );
-  };
-
   const activeOrder = orders.find((o) => o.id === activeOrderId) || orders[0];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FFF9EB]">
+    <div className="min-h-screen flex flex-col bg-white">
       <Navbar
         settings={settings}
         userLocation={userLocation}
@@ -275,6 +256,7 @@ export default function App() {
         onOpenLocation={() => setIsLocationOpen(true)}
         activeView={activeView}
         onNavigate={setActiveView}
+        onJumpToSection={handleJumpToSection}
       />
 
       {!userLocation.isServiceable && (
@@ -302,30 +284,29 @@ export default function App() {
       )}
 
       {activeView === 'track' ? (
-        <main className="flex-1">
+        <main className="flex-1 bg-white">
           <OrderTracking
             order={activeOrder}
-            onSimulateNextStep={handleSimulateNextStep}
             onOpenReceipt={() => setIsInvoiceOpen(true)}
             onBackToMenu={() => setActiveView('menu')}
           />
         </main>
       ) : (
-        <main className="flex-1 pb-20">
+        <main className="flex-1 pb-24">
           <Hero
             deliverySettings={deliverySettings}
             onOrderNow={() => menuRef.current?.scrollIntoView({ behavior: 'smooth' })}
           />
 
           {/* Popular Dishes */}
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10">
+          <section ref={popularRef} className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12">
             <div className="flex items-end justify-between mb-5">
               <div>
-                <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight">
+                <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,0.08)]">
                   Popular Dishes
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-500">
-                  Most ordered in Jewar right now
+                  Most ordered in Jewar
                 </p>
               </div>
               <button
@@ -336,7 +317,7 @@ export default function App() {
               </button>
             </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {popularDishes.map((product) => (
                 <DishCard
                   key={product.id}
@@ -351,15 +332,15 @@ export default function App() {
 
           {/* Zomato-Style Sticky Category & Filter Bar + Full Menu */}
           <section ref={menuRef} className="max-w-7xl mx-auto px-4 sm:px-6 pt-12">
-            <div className="sticky top-16 z-30 bg-[#FFF9EB]/95 backdrop-blur-sm py-3 border-b border-amber-200/70 space-y-3">
+            <div className="sticky top-[116px] md:top-16 z-30 bg-white/95 backdrop-blur-sm py-3 border-b border-gray-200 space-y-3">
               {/* Category Pills */}
               <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
                 <button
                   onClick={() => setSelectedCategory('ALL')}
                   className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     selectedCategory === 'ALL'
-                      ? 'bg-[#111111] text-[#FFC107] shadow-sm'
-                      : 'bg-white text-[#111111] border border-gray-200 hover:border-gray-300'
+                      ? 'bg-[#111111] text-[#FFC107] shadow-md'
+                      : 'bg-gray-100 text-[#111111] hover:bg-gray-200'
                   }`}
                 >
                   All Dishes
@@ -370,8 +351,8 @@ export default function App() {
                     onClick={() => setSelectedCategory(cat.id)}
                     className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       selectedCategory === cat.id
-                        ? 'bg-[#111111] text-[#FFC107] shadow-sm'
-                        : 'bg-white text-[#111111] border border-gray-200 hover:border-gray-300'
+                        ? 'bg-[#111111] text-[#FFC107] shadow-md'
+                        : 'bg-gray-100 text-[#111111] hover:bg-gray-200'
                     }`}
                   >
                     {cat.name}
@@ -390,9 +371,9 @@ export default function App() {
                   <button
                     key={chip.id}
                     onClick={() => setFilterType(chip.id as typeof filterType)}
-                    className={`px-3 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
                       filterType === chip.id
-                        ? 'bg-[#FFC107] border-[#111111] text-[#111111] font-bold'
+                        ? 'bg-[#FFC107] border-[#111111] text-[#111111] font-bold shadow-xs'
                         : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
                     }`}
                   >
@@ -404,7 +385,7 @@ export default function App() {
 
             {/* Menu Grid */}
             <div className="pt-6">
-              <h2 className="font-display font-bold text-2xl uppercase tracking-tight mb-4">
+              <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight mb-5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.08)]">
                 {selectedCategory === 'ALL'
                   ? 'Full Menu'
                   : CATEGORIES.find((c) => c.id === selectedCategory)?.name}
@@ -414,14 +395,14 @@ export default function App() {
               </h2>
 
               {filteredProducts.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center">
+                <div className="bg-gray-50 rounded-2xl border border-gray-200 p-10 text-center shadow-sm">
                   <p className="font-display font-bold text-lg uppercase">No dishes found</p>
                   <p className="text-sm text-gray-500 mt-1">
                     Try clearing your search or switching filters.
                   </p>
                 </div>
               ) : (
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                   {filteredProducts.map((product) => (
                     <DishCard
                       key={product.id}
@@ -436,12 +417,12 @@ export default function App() {
             </div>
           </section>
 
-          {/* How Ordering Works (PDF Page 1) */}
-          <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
-            <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight mb-6">
+          {/* How Ordering Works */}
+          <section ref={howRef} className="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
+            <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight mb-6 drop-shadow-[0_2px_4px_rgba(0,0,0,0.08)]">
               How Ordering Works
             </h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {[
                 {
                   num: '01',
@@ -466,9 +447,9 @@ export default function App() {
               ].map((step) => (
                 <div
                   key={step.num}
-                  className="bg-white rounded-2xl border border-[#111111]/10 p-5 shadow-xs"
+                  className="bg-white rounded-2xl border border-gray-100 p-5 shadow-[0_8px_28px_rgba(0,0,0,0.08)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-shadow"
                 >
-                  <div className="font-display font-bold text-4xl text-[#E53935] leading-none mb-3">
+                  <div className="font-display font-bold text-4xl text-[#E53935] leading-none mb-3 drop-shadow-[0_2px_6px_rgba(229,57,53,0.22)]">
                     {step.num}
                   </div>
                   <h3 className="font-bold text-base text-[#111111]">{step.title}</h3>
@@ -478,25 +459,21 @@ export default function App() {
             </div>
           </section>
 
-          {/* Mobile App Promo Banner (Section 2 of Brief) */}
+          {/* Mobile App Promo Banner */}
           <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-14">
-            <div className="bg-[#111111] text-white rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="bg-[#111111] text-white rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-[0_16px_44px_rgba(0,0,0,0.22)]">
               <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 text-[#FFC107] text-xs font-bold uppercase tracking-wider">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Coming Soon on Android &amp; iOS
-                </div>
-                <h3 className="font-display font-bold text-2xl sm:text-3xl uppercase">
-                  Get Faster Reorders With The Hindustan Chicken App
+                <h3 className="font-display font-bold text-2xl sm:text-3xl uppercase drop-shadow">
+                  Hindustan Chicken Mobile App
                 </h3>
-                <p className="text-sm text-white/70 max-w-xl">
-                  Save addresses, get instant push notifications when your biryani leaves the tandoor, and reorder in one tap.
+                <p className="text-sm text-white/75 max-w-xl">
+                  Save delivery addresses, get live kitchen alerts, and reorder your favourites in one tap.
                 </p>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="inline-flex items-center gap-2 bg-[#FFC107] text-[#111111] font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm">
+              <div className="shrink-0">
+                <span className="inline-flex items-center gap-2 bg-[#FFC107] text-[#111111] font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow">
                   <Smartphone className="w-4 h-4" />
-                  Mobile App Launching Soon
+                  Android &amp; iOS Coming Soon
                 </span>
               </div>
             </div>
@@ -504,12 +481,12 @@ export default function App() {
         </main>
       )}
 
-      {/* Floating Zomato-style Bottom Cart Bar */}
+      {/* Floating Bottom Cart Bar */}
       {activeView === 'menu' && cartCount > 0 && (
         <div className="fixed bottom-4 inset-x-4 z-40 max-w-xl mx-auto">
           <button
             onClick={() => setIsCartOpen(true)}
-            className="w-full bg-[#111111] hover:bg-black text-white rounded-2xl px-5 py-3.5 shadow-2xl border border-[#FFC107]/40 flex items-center justify-between cursor-pointer"
+            className="w-full bg-[#111111] hover:bg-black text-white rounded-2xl px-4 sm:px-5 py-3.5 shadow-[0_14px_34px_rgba(0,0,0,0.35)] border border-[#FFC107]/40 flex items-center justify-between cursor-pointer"
           >
             <div className="text-left">
               <div className="text-xs text-[#FFC107] font-bold uppercase tracking-wider">

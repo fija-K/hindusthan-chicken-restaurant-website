@@ -19,12 +19,12 @@ export function DishCard({
 
   return (
     <div
-      className={`bg-white rounded-2xl border border-[#111111]/10 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${
+      className={`bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-[0_8px_28px_rgba(0,0,0,0.08)] hover:shadow-[0_14px_36px_rgba(0,0,0,0.14)] transition-all duration-300 flex flex-col justify-between ${
         !product.isAvailable ? 'opacity-75' : ''
       }`}
     >
       {/* Image + Badges */}
-      <div className="relative aspect-[16/10] bg-amber-50 overflow-hidden">
+      <div className="relative aspect-[16/10] bg-gray-100 overflow-hidden">
         <img
           src={product.imageUrl}
           alt={product.name}
@@ -52,14 +52,14 @@ export function DishCard({
           )}
         </div>
 
-        {/* Bottom-right Rating Pill (Zomato style) */}
+        {/* Bottom-right Rating Pill */}
         <div className="absolute bottom-3 right-3 bg-emerald-700 text-white text-xs font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 shadow">
           <span>{product.rating.toFixed(1)}</span>
           <Star className="w-3 h-3 fill-white" />
         </div>
 
         {!product.isAvailable && (
-          <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
             <span className="bg-[#E53935] text-white font-display font-bold tracking-wider uppercase px-3 py-1 rounded-lg text-sm shadow">
               Sold Out
             </span>
@@ -70,17 +70,15 @@ export function DishCard({
       {/* Content */}
       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
         <div>
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="font-display font-bold text-lg uppercase tracking-tight text-[#111111] leading-snug">
-              {product.name}
-            </h3>
-          </div>
+          <h3 className="font-display font-bold text-lg uppercase tracking-tight text-[#111111] leading-snug drop-shadow-[0_1px_1px_rgba(0,0,0,0.06)]">
+            {product.name}
+          </h3>
           <p className="text-xs text-gray-500 mt-1 line-clamp-2 leading-relaxed">
             {product.description}
           </p>
         </div>
 
-        <div className="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+        <div className="pt-2.5 border-t border-gray-100 flex items-center justify-between gap-2">
           <div>
             <div className="text-base font-bold text-[#111111]">
               ₹{defaultVariant.price}
@@ -91,18 +89,17 @@ export function DishCard({
             <div className="flex items-center gap-1 text-[11px] text-gray-400">
               <Clock className="w-3 h-3" />
               <span>{product.prepTimeMins} mins</span>
-              {product.variants.length > 1 && <span>• Customizable</span>}
             </div>
           </div>
 
           <button
             disabled={!canOrder}
             onClick={() => onSelect(product)}
-            className={`px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-1 transition-all cursor-pointer ${
+            className={`min-h-[40px] px-4 py-2 rounded-xl font-bold text-sm flex items-center gap-1 transition-all cursor-pointer ${
               !canOrder
                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                 : cartQuantity > 0
-                ? 'bg-[#111111] text-[#FFC107] hover:bg-black'
+                ? 'bg-[#111111] text-[#FFC107] hover:bg-black shadow-sm'
                 : 'bg-[#FFC107] hover:bg-[#ffb300] text-[#111111] shadow-sm'
             }`}
           >

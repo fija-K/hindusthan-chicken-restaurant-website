@@ -1,9 +1,8 @@
-import { CheckCircle2, Clock, FileText, RefreshCw } from 'lucide-react';
+import { CheckCircle2, Clock, FileText } from 'lucide-react';
 import { Order, OrderStatus } from '@hc/shared-types';
 
 interface OrderTrackingProps {
   order: Order;
-  onSimulateNextStep: (orderId: string) => void;
   onOpenReceipt: () => void;
   onBackToMenu: () => void;
 }
@@ -29,7 +28,6 @@ const STATUS_DESCRIPTIONS: Record<OrderStatus, string> = {
 
 export function OrderTracking({
   order,
-  onSimulateNextStep,
   onOpenReceipt,
   onBackToMenu,
 }: OrderTrackingProps) {
@@ -42,7 +40,9 @@ export function OrderTracking({
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs text-gray-500 font-medium uppercase tracking-wider">Order ID</p>
-          <h1 className="font-display font-bold text-3xl text-[#111111]">#{order.id}</h1>
+          <h1 className="font-display font-bold text-3xl text-[#111111] drop-shadow-[0_2px_4px_rgba(0,0,0,0.08)]">
+            #{order.id}
+          </h1>
         </div>
         <button
           onClick={onBackToMenu}
@@ -52,8 +52,8 @@ export function OrderTracking({
         </button>
       </div>
 
-      {/* Dark Current Status Card (from PDF Page 3) */}
-      <div className="bg-[#111111] text-white rounded-2xl p-5 shadow-lg space-y-2">
+      {/* Dark Current Status Card */}
+      <div className="bg-[#111111] text-white rounded-2xl p-5 shadow-[0_14px_34px_rgba(0,0,0,0.22)] space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold uppercase tracking-widest text-[#FFC107]">
             Current Status
@@ -68,7 +68,7 @@ export function OrderTracking({
             {order.paymentMethod} • {order.paymentStatus}
           </span>
         </div>
-        <div className="font-display font-bold text-3xl text-[#FFC107] uppercase tracking-wide">
+        <div className="font-display font-bold text-3xl text-[#FFC107] uppercase tracking-wide drop-shadow">
           {order.status.replace(/_/g, ' ')}
         </div>
         <p className="text-sm text-white/75 leading-relaxed">
@@ -77,7 +77,7 @@ export function OrderTracking({
       </div>
 
       {/* Vertical Timeline */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-5 space-y-4">
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_8px_28px_rgba(0,0,0,0.08)] p-5 space-y-4">
         {TIMELINE_STEPS.map((step, index) => {
           const isCompleted = currentStepIdx > index;
           const isCurrent = currentStepIdx === index;
@@ -113,22 +113,10 @@ export function OrderTracking({
             </div>
           );
         })}
-
-        {order.status !== 'DELIVERED' &&
-          order.status !== 'REJECTED' &&
-          order.status !== 'CANCELLED' && (
-            <button
-              onClick={() => onSimulateNextStep(order.id)}
-              className="mt-2 w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-[#111111] bg-[#FFF9EB] border border-amber-200 py-2 rounded-xl cursor-pointer"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              Simulate Next Live Status Update
-            </button>
-          )}
       </div>
 
       {/* Order Summary */}
-      <div className="bg-white rounded-2xl border border-gray-200 p-5 space-y-2.5">
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-[0_8px_28px_rgba(0,0,0,0.08)] p-5 space-y-2.5">
         <h3 className="font-bold text-sm text-[#111111]">Order summary</h3>
         <div className="space-y-1.5 text-sm">
           {order.items.map((item) => (
@@ -157,7 +145,7 @@ export function OrderTracking({
       {/* View Receipt */}
       <button
         onClick={onOpenReceipt}
-        className="w-full bg-[#FFC107] hover:bg-[#ffb300] text-[#111111] font-bold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+        className="w-full bg-[#FFC107] hover:bg-[#ffb300] text-[#111111] font-bold py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
       >
         <FileText className="w-4 h-4" />
         View Receipt

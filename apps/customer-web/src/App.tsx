@@ -28,6 +28,16 @@ import {
   reverseGeocodePlace,
 } from './utils/location';
 
+const CATEGORY_THUMBS: Record<string, string> = {
+  ALL: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=300&q=80',
+  'cat-biryani': 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=300&q=80',
+  'cat-tandoori': 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=300&q=80',
+  'cat-rolls': 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=300&q=80',
+  'cat-curries': 'https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?auto=format&fit=crop&w=300&q=80',
+  'cat-breads': 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=300&q=80',
+  'cat-drinks': 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=300&q=80',
+};
+
 export default function App() {
   const [settings] = useState(INITIAL_RESTAURANT_SETTINGS);
   const [deliverySettings] = useState(INITIAL_DELIVERY_SETTINGS);
@@ -293,6 +303,52 @@ export default function App() {
             deliverySettings={deliverySettings}
             onOrderNow={() => menuRef.current?.scrollIntoView({ behavior: 'smooth' })}
           />
+
+          {/* Zomato-Style Circular Food Category Strip */}
+          <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-7 sm:pt-9">
+            <h2 className="font-display font-bold text-lg sm:text-xl uppercase tracking-tight text-[#111111] mb-3.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.08)]">
+              What&apos;s on your mind?
+            </h2>
+            <div className="flex items-start gap-4 sm:gap-6 overflow-x-auto pb-2 no-scrollbar">
+              {[
+                { id: 'ALL', name: 'All Dishes' },
+                ...CATEGORIES.filter((c) => c.isActive),
+              ].map((cat) => {
+                const active = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => {
+                      setSelectedCategory(cat.id);
+                      menuRef.current?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="flex flex-col items-center gap-2 shrink-0 group cursor-pointer"
+                  >
+                    <div
+                      className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden p-0.5 transition-all duration-200 shadow-md ${
+                        active
+                          ? 'ring-3 ring-[#FFC107] scale-105 shadow-[0_8px_20px_rgba(255,193,7,0.35)]'
+                          : 'ring-1 ring-gray-200 group-hover:ring-[#111111]'
+                      }`}
+                    >
+                      <img
+                        src={CATEGORY_THUMBS[cat.id] || CATEGORY_THUMBS.ALL}
+                        alt={cat.name}
+                        className="w-full h-full object-cover rounded-full"
+                      />
+                    </div>
+                    <span
+                      className={`text-xs font-semibold text-center whitespace-nowrap ${
+                        active ? 'text-[#111111] font-bold' : 'text-gray-600 group-hover:text-[#111111]'
+                      }`}
+                    >
+                      {cat.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
           {/* Zomato-Style Sticky Category & Filter Bar */}
           <section ref={menuRef} className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">

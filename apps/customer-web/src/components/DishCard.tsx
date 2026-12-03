@@ -8,11 +8,6 @@ interface DishCardProps {
   onSelect: (product: Product) => void;
 }
 
-/**
- * Authentic Zomato-style horizontal dish row:
- * Left: Veg/Non-Veg mark, Bestseller tag, Title, Price, Rating, Description.
- * Right: Food photo with overlapping "+ ADD" button on the bottom edge.
- */
 export function DishCard({
   product,
   cartQuantity,
@@ -24,7 +19,7 @@ export function DishCard({
 
   return (
     <div
-      className={`bg-white rounded-2xl border border-gray-100 p-4 shadow-[0_6px_24px_rgba(0,0,0,0.06)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.11)] transition-shadow flex items-start justify-between gap-4 ${
+      className={`bg-white rounded-2xl border border-gray-100 hover:border-[#FFC107]/70 p-4 shadow-[0_6px_24px_rgba(0,0,0,0.06)] hover:shadow-[0_14px_34px_rgba(0,0,0,0.12)] transition-all duration-300 flex items-start justify-between gap-4 group ${
         !product.isAvailable ? 'opacity-70' : ''
       }`}
     >
@@ -44,13 +39,13 @@ export function DishCard({
             />
           </div>
           {product.isBestseller && (
-            <span className="text-[11px] font-bold text-[#E53935] uppercase tracking-wide">
+            <span className="bg-red-50 text-[#E53935] border border-red-200/70 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">
               ★ Bestseller
             </span>
           )}
         </div>
 
-        <h3 className="font-bold text-base sm:text-lg text-[#111111] leading-snug">
+        <h3 className="font-bold text-base sm:text-lg text-[#111111] leading-snug group-hover:text-black">
           {product.name}
         </h3>
 
@@ -58,7 +53,7 @@ export function DishCard({
           <span className="font-bold text-sm sm:text-base text-[#111111]">
             ₹{defaultVariant.price}
           </span>
-          <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+          <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-md">
             {product.rating.toFixed(1)}
             <Star className="w-2.5 h-2.5 fill-emerald-700" />
           </span>
@@ -71,12 +66,14 @@ export function DishCard({
       </div>
 
       {/* Right Photo + Overlapping Zomato ADD Button */}
-      <div className="relative shrink-0 w-28 sm:w-32 pb-3">
-        <div className="w-28 h-24 sm:w-32 sm:h-28 rounded-2xl overflow-hidden bg-gray-100 shadow-sm">
+      <div className="relative shrink-0 w-28 sm:w-32 pb-3.5">
+        <div className="w-28 h-24 sm:w-32 sm:h-28 rounded-2xl overflow-hidden bg-gray-100 shadow-md">
           <img
             src={product.imageUrl}
             alt={product.name}
-            className={`w-full h-full object-cover ${!product.isAvailable ? 'grayscale' : ''}`}
+            className={`w-full h-full object-cover transition-transform duration-500 ${
+              canOrder ? 'group-hover:scale-105' : 'grayscale'
+            }`}
           />
         </div>
 
@@ -84,12 +81,12 @@ export function DishCard({
           <button
             disabled={!canOrder}
             onClick={() => onSelect(product)}
-            className={`w-full py-1.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1 shadow-md border transition-all cursor-pointer ${
+            className={`w-full py-1.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1 shadow-[0_6px_16px_rgba(0,0,0,0.14)] border transition-all cursor-pointer ${
               !canOrder
                 ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
                 : cartQuantity > 0
                 ? 'bg-[#111111] border-[#111111] text-[#FFC107]'
-                : 'bg-white hover:bg-[#FFF9EB] border-[#FFC107] text-[#111111]'
+                : 'bg-white hover:bg-[#FFC107] border-[#FFC107] text-[#111111] hover:-translate-y-0.5'
             }`}
           >
             {!product.isAvailable ? (

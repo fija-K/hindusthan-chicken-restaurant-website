@@ -41,6 +41,7 @@ interface CartDrawerProps {
     deliveryFee: number;
     grandTotal: number;
   }) => void;
+  isPlacingOrder?: boolean;
 }
 
 export function CartDrawer({
@@ -55,6 +56,7 @@ export function CartDrawer({
   onUpdateQty,
   onRemoveItem,
   onPlaceOrder,
+  isPlacingOrder = false,
 }: CartDrawerProps) {
   const [customerName, setCustomerName] = useState(customer?.name || '');
   const [customerPhone, setCustomerPhone] = useState(customer?.phone || '');
@@ -338,10 +340,10 @@ export function CartDrawer({
 
             <button
               type="submit"
-              disabled={!restaurantSettings.acceptOnlineOrders || isOutOfRadius || isSubmitting}
+              disabled={!restaurantSettings.acceptOnlineOrders || isOutOfRadius || isSubmitting || isPlacingOrder}
               className="w-full bg-[#111111] hover:bg-black disabled:bg-gray-300 text-[#FFC107] disabled:text-gray-500 font-bold py-3.5 rounded-xl text-sm shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
             >
-              {isSubmitting ? (
+              {isPlacingOrder || isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
                   {paymentMethod === 'RAZORPAY' ? 'Opening Razorpay...' : 'Placing your order...'}

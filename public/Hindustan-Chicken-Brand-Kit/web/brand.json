@@ -1,0 +1,15 @@
+{
+  "name": "Hindustan Chicken",
+  "tagline": "Fresh. Hot. Delivered.",
+  "colors": {
+    "primary": "#FFC107",
+    "charcoal": "#2B2B2B",
+    "cream": "#FFF8E6",
+    "red": "#C62828",
+    "white": "#FFFFFF"
+  },
+  "fonts": {
+    "heading": "Montserrat",
+    "body": "Inter"
+  }
+}

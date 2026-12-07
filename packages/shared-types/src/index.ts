@@ -139,4 +139,21 @@ export interface StaffMember {
   isActive: boolean;
 }
 
+export interface WhatsAppConfig {
+  id: string;
+  accountSid?: string;
+  authToken?: string;
+  fromNumber?: string;
+  ownerNumber: string;
+  kitchenStaffNumber?: string;
+  deliveryStaffNumber?: string;
+  isEnabled: boolean;
+  updatedAt: string;
+}
+
+export interface CustomerProfile {
+  name: string;
+  phone: string;
+}
+
 export * from './mockData';

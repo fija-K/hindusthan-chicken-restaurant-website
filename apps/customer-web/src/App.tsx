@@ -1,18 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import {
   Addon,
-  CATEGORIES,
   CartItem,
-  INITIAL_DELIVERY_SETTINGS,
-  INITIAL_ORDERS,
-  INITIAL_PRODUCTS,
-  INITIAL_RESTAURANT_SETTINGS,
+  Category,
+  CustomerProfile,
   Order,
   PaymentMethod,
   Product,
   ProductVariant,
+  RestaurantSettings,
+  DeliverySettings,
 } from '@hc/shared-types';
-import { ShoppingBag, AlertTriangle, MapPinOff, CheckCircle2 } from 'lucide-react';
+import { api, mapBackendOrderToFrontend } from '@hc/api-client';
+import { ShoppingBag, AlertTriangle, MapPinOff, CheckCircle2, Loader2 } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { DishCard } from './components/DishCard';
@@ -22,7 +22,7 @@ import { OrderTracking } from './components/OrderTracking';
 import { InvoiceModal } from './components/InvoiceModal';
 import { LocationModal } from './components/LocationModal';
 import { SearchOverlay } from './components/SearchOverlay';
-import { CustomerProfile, WelcomeLogin } from './components/WelcomeLogin';
+import { WelcomeLogin } from './components/WelcomeLogin';
 import {
   RESTAURANT_COORDS,
   UserLocation,
@@ -41,10 +41,15 @@ const CATEGORY_THUMBS: Record<string, string> = {
 };
 
 export default function App() {
-  const [settings] = useState(INITIAL_RESTAURANT_SETTINGS);
-  const [deliverySettings] = useState(INITIAL_DELIVERY_SETTINGS);
-  const [products] = useState(INITIAL_PRODUCTS);
+  // Data from backend
+  const [settings, setSettings] = useState<RestaurantSettings | null>(null);
+  const [deliverySettings, setDeliverySettings] = useState<DeliverySettings | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
+  // Customer auth
   const [customer, setCustomer] = useState<CustomerProfile | null>(() => {
     try {
       const saved = localStorage.getItem('hc_customer');
@@ -61,24 +66,38 @@ export default function App() {
     }
   });
 
-  const handleLogin = (profile: CustomerProfile) => {
-    setCustomer(profile);
-    localStorage.setItem('hc_customer', JSON.stringify(profile));
+  const handleLogin = useCallback(async (profile: CustomerProfile) => {
+    try {
+      // Call backend to register/login and get token
+      const res = await api.register(profile.name, profile.phone);
+      if (res.token) {
+        api.setToken(res.token);
+        setCustomer({ name: res.user.name, phone: res.user.phone });
+        localStorage.setItem('hc_customer', JSON.stringify({ name: res.user.name, phone: res.user.phone }));
+      }
+    } catch (err) {
+      console.error('Login failed:', err);
+      // Fallback: store locally without token (guest mode)
+      setCustomer(profile);
+      localStorage.setItem('hc_customer', JSON.stringify(profile));
+    }
     setShowWelcome(false);
-  };
+  }, []);
 
-  const handleSkipWelcome = () => {
+  const handleSkipWelcome = useCallback(() => {
     sessionStorage.setItem('hc_guest', '1');
     setShowWelcome(false);
-  };
+  }, []);
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     setCustomer(null);
     localStorage.removeItem('hc_customer');
     sessionStorage.removeItem('hc_guest');
     setShowWelcome(true);
-  };
+    api.logout();
+  }, []);
 
+  // UI state
   const [activeView, setActiveView] = useState<'menu' | 'track'>('menu');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [filterType, setFilterType] = useState<'ALL' | 'BESTSELLER' | 'NON_VEG' | 'VEG'>('ALL');
@@ -99,7 +118,127 @@ export default function App() {
   });
   const [isLocationOpen, setIsLocationOpen] = useState(false);
 
-  // Automatically ask user for GPS location permission on first load
+  // Orders
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [activeOrderId, setActiveOrderId] = useState<string>('');
+  const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
+  const [placingOrder, setPlacingOrder] = useState(false);
+
+  const popularRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+
+  // Auto-login if customer exists in localStorage but no token
+  useEffect(() => {
+    const storedCustomer = localStorage.getItem('hc_customer');
+    const storedToken = localStorage.getItem('hc_auth_token');
+
+    if (storedCustomer && !storedToken) {
+      try {
+        const profile = JSON.parse(storedCustomer);
+        api.register(profile.name, profile.phone).then(res => {
+          if (res.token) {
+            api.setToken(res.token);
+          }
+        }).catch(() => {
+          // If auto-login fails, clear the stored customer
+          localStorage.removeItem('hc_customer');
+        });
+      } catch {
+        localStorage.removeItem('hc_customer');
+      }
+    }
+  }, []);
+
+  // Fetch initial data from backend
+  useEffect(() => {
+    let mounted = true;
+
+    async function fetchInitialData() {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const [settingsRes, deliveryRes, productsRes, categoriesRes] = await Promise.all([
+          api.getRestaurantSettings(),
+          api.getDeliverySettings(),
+          api.getProducts(),
+          api.getCategories(),
+        ]);
+
+        if (!mounted) return;
+
+        if (settingsRes.data) setSettings(settingsRes.data);
+        if (deliveryRes.data) setDeliverySettings(deliveryRes.data);
+        if (productsRes.data?.products) setProducts(productsRes.data.products);
+        if (categoriesRes.data?.categories) setCategories(categoriesRes.data.categories);
+
+        // Fetch customer orders if logged in (last 30 days)
+        if (customer) {
+          try {
+            const ordersRes = await api.getCustomerHistory(30);
+            if (ordersRes.data) {
+              const mappedOrders = ordersRes.data.map(mapBackendOrderToFrontend);
+              setOrders(mappedOrders);
+              if (mappedOrders.length > 0) setActiveOrderId(mappedOrders[0].id);
+            }
+          } catch (err) {
+            console.warn('Failed to fetch order history:', err);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to fetch initial data:', err);
+        if (mounted) setError('Failed to load data. Please refresh the page.');
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    }
+
+    fetchInitialData();
+
+    return () => {
+      mounted = false;
+    };
+  }, [customer]);
+
+  // Initialize socket connection for real-time order updates
+  useEffect(() => {
+    if (!customer) return;
+
+    let mounted = true;
+
+    (async () => {
+      await api.connectSocket();
+
+      if (!mounted) return;
+
+      const unsubscribeNew = api.onOrderNew((backendOrder) => {
+        const order = mapBackendOrderToFrontend(backendOrder);
+        setOrders((prev) => [order, ...prev]);
+        if (activeView === 'track' && orders.length === 0) {
+          setActiveOrderId(order.id);
+          setActiveView('track');
+        }
+      });
+
+      const unsubscribeStatus = api.onOrderStatus((backendOrder) => {
+        const order = mapBackendOrderToFrontend(backendOrder);
+        setOrders((prev) => prev.map((o) => (o.id === order.id ? order : o)));
+        if (activeOrderId === order.id) {
+          // Force update for active order in tracking view
+          setActiveOrderId(order.id);
+        }
+      });
+
+      return () => {
+        mounted = false;
+        unsubscribeNew();
+        unsubscribeStatus();
+        api.disconnectSocket();
+      };
+    })();
+  }, [customer, activeView, orders.length]);
+
+  // GPS location detection
   useEffect(() => {
     if (!navigator.geolocation) {
       setUserLocation((prev) => ({ ...prev, label: 'Jewar, Uttar Pradesh' }));
@@ -121,7 +260,7 @@ export default function App() {
           lat: latitude,
           lng: longitude,
           distanceKm,
-          isServiceable: distanceKm <= deliverySettings.maxDeliveryRadiusKm,
+          isServiceable: deliverySettings ? distanceKm <= deliverySettings.maxDeliveryRadiusKm : true,
           source: 'GPS',
         });
       },
@@ -133,21 +272,14 @@ export default function App() {
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
-  }, [deliverySettings.maxDeliveryRadiusKm]);
+  }, [deliverySettings?.maxDeliveryRadiusKm]);
 
-  const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
-  const [activeOrderId, setActiveOrderId] = useState<string>(INITIAL_ORDERS[0].id);
-  const [isInvoiceOpen, setIsInvoiceOpen] = useState(false);
-
-  const popularRef = useRef<HTMLElement>(null);
-  const menuRef = useRef<HTMLElement>(null);
-
-  const handleJumpToSection = (section: 'popular' | 'menu' | 'how') => {
+  const handleJumpToSection = useCallback((section: 'popular' | 'menu' | 'how') => {
     const target = section === 'popular' ? popularRef : menuRef;
     setTimeout(() => {
       target.current?.scrollIntoView({ behavior: 'smooth' });
     }, 100);
-  };
+  }, []);
 
   const activeProducts = useMemo(
     () => products.filter((p) => p.isActive),
@@ -182,12 +314,14 @@ export default function App() {
     return sum + (item.variant.price + addons) * item.quantity;
   }, 0);
 
-  const getProductCartQty = (productId: string) =>
+  const getProductCartQty = useCallback((productId: string) =>
     cart
       .filter((c) => c.product.id === productId)
-      .reduce((sum, c) => sum + c.quantity, 0);
+      .reduce((sum, c) => sum + c.quantity, 0),
+    [cart]
+  );
 
-  const handleAddToCart = (
+  const handleAddToCart = useCallback((
     product: Product,
     variant: ProductVariant,
     selectedAddons: Addon[],
@@ -212,9 +346,9 @@ export default function App() {
 
     setToastMessage(`Added ${quantity}× ${product.name} to cart`);
     setTimeout(() => setToastMessage(null), 2400);
-  };
+  }, []);
 
-  const handleUpdateQty = (cartItemId: string, delta: number) => {
+  const handleUpdateQty = useCallback((cartItemId: string, delta: number) => {
     setCart((prev) =>
       prev
         .map((item) =>
@@ -224,13 +358,15 @@ export default function App() {
         )
         .filter((item) => item.quantity > 0)
     );
-  };
+  }, []);
 
-  const handleRemoveItem = (cartItemId: string) => {
+  const handleRemoveItem = useCallback((cartItemId: string) => {
     setCart((prev) => prev.filter((item) => item.cartItemId !== cartItemId));
-  };
+  }, []);
 
-  const handlePlaceOrder = (payload: {
+  const isPlacingOrderRef = useRef(false);
+
+  const handlePlaceOrder = useCallback(async (payload: {
     customerName: string;
     customerPhone: string;
     deliveryAddress: string;
@@ -240,57 +376,94 @@ export default function App() {
     deliveryFee: number;
     grandTotal: number;
   }) => {
-    const num = 1044 + orders.length;
-    const newId = `HC-${num}`;
-    const newOrder: Order = {
-      id: newId,
-      invoiceNo: `INV-${num}`,
-      createdAt: new Date().toISOString(),
-      customerName: payload.customerName,
-      customerPhone: payload.customerPhone,
-      deliveryAddress: payload.deliveryAddress,
-      distanceKm: payload.distanceKm,
-      items: cart.map((c, idx) => {
-        const unitPrice =
-          c.variant.price + c.selectedAddons.reduce((s, a) => s + a.price, 0);
-        return {
-          id: `oi-new-${idx}`,
-          productName: c.product.name,
-          variantName: c.variant.name,
-          addonNames: c.selectedAddons.map((a) => a.name),
-          unitPrice,
+    // Prevent double-submit
+    if (isPlacingOrderRef.current) return;
+    isPlacingOrderRef.current = true;
+    setPlacingOrder(true);
+    try {
+      const orderData = {
+        customerName: payload.customerName,
+        customerPhone: payload.customerPhone,
+        deliveryAddress: payload.deliveryAddress,
+        distanceKm: payload.distanceKm,
+        paymentMethod: payload.paymentMethod,
+        items: cart.map((c) => ({
+          productId: c.product.id,
+          variantId: c.variant.id,
           quantity: c.quantity,
-          lineTotal: unitPrice * c.quantity,
-        };
-      }),
-      subtotal: payload.subtotal,
-      deliveryFee: payload.deliveryFee,
-      discount: 0,
-      grandTotal: payload.grandTotal,
-      status: 'PENDING',
-      paymentMethod: payload.paymentMethod,
-      paymentStatus: payload.paymentMethod === 'RAZORPAY' ? 'PAID' : 'PENDING',
-      statusHistory: [
-        {
-          status: 'PENDING',
-          timestamp: new Date().toISOString(),
-          note: 'Order placed via customer web',
-        },
-      ],
-    };
+          selectedAddonIds: c.selectedAddons.map((a) => a.id),
+        })),
+      };
 
-    setOrders((prev) => [newOrder, ...prev]);
-    setActiveOrderId(newId);
-    setCart([]);
-    setIsCartOpen(false);
-    setActiveView('track');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+      const res = await api.createOrder(orderData);
+      if (res.data?.order) {
+        const newOrder = mapBackendOrderToFrontend(res.data.order);
+        // Note: Don't add to orders state here - Socket.io will emit 'order:new' event
+        // which will add it via the socket listener. This prevents duplicates.
+        setActiveOrderId(newOrder.id);
+        setCart([]);
+        setIsCartOpen(false);
+        setActiveView('track');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setToastMessage('Order placed successfully!');
+        setTimeout(() => setToastMessage(null), 3000);
+      }
+    } catch (err) {
+      console.error('Failed to place order:', err);
+      setToastMessage('Failed to place order. Please try again.');
+      setTimeout(() => setToastMessage(null), 3000);
+    } finally {
+      setPlacingOrder(false);
+      isPlacingOrderRef.current = false;
+    }
+  }, [cart]);
 
   const activeOrder = orders.find((o) => o.id === activeOrderId) || orders[0];
 
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-12 h-12 rounded-full bg-[#FFC107] text-[#111111] font-display font-bold text-xl flex items-center justify-center animate-pulse">
+            HC
+          </div>
+          <Loader2 className="w-8 h-8 text-[#111111] animate-spin" />
+          <p className="text-gray-600">Loading Hindustan Chicken...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white px-4">
+        <div className="text-center">
+          <AlertTriangle className="w-16 h-16 text-[#E53935] mx-auto mb-4" />
+          <h2 className="font-display font-bold text-2xl text-[#111111] mb-2">Unable to Load</h2>
+          <p className="text-gray-600 mb-6">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-[#111111] text-[#FFC107] font-bold px-6 py-3 rounded-xl cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (showWelcome) {
     return <WelcomeLogin onLogin={handleLogin} onSkip={handleSkipWelcome} />;
+  }
+
+  if (!settings || !deliverySettings) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <p className="text-gray-600">Loading configuration...</p>
+      </div>
+    );
   }
 
   return (
@@ -362,7 +535,7 @@ export default function App() {
             <div className="flex items-start gap-4 sm:gap-6 overflow-x-auto pb-2 no-scrollbar">
               {[
                 { id: 'ALL', name: 'All Dishes' },
-                ...CATEGORIES.filter((c) => c.isActive),
+                ...categories.filter((c) => c.isActive),
               ].map((cat) => {
                 const active = selectedCategory === cat.id;
                 return (
@@ -447,7 +620,7 @@ export default function App() {
                 >
                   All Dishes
                 </button>
-                {CATEGORIES.filter((c) => c.isActive).map((cat) => (
+                {categories.filter((c) => c.isActive).map((cat) => (
                   <button
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.id)}
@@ -490,7 +663,7 @@ export default function App() {
               <h2 className="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight mb-5 drop-shadow-[0_2px_4px_rgba(0,0,0,0.08)]">
                 {selectedCategory === 'ALL'
                   ? 'Full Menu'
-                  : CATEGORIES.find((c) => c.id === selectedCategory)?.name}
+                  : categories.find((c) => c.id === selectedCategory)?.name}
                 <span className="text-sm font-sans font-normal text-gray-500 ml-2">
                   ({filteredProducts.length} items)
                 </span>
@@ -565,7 +738,7 @@ export default function App() {
         <SearchOverlay
           query={searchQuery}
           products={products}
-          categories={CATEGORIES}
+          categories={categories}
           onlineOrderingEnabled={settings.acceptOnlineOrders}
           onSelectProduct={setActiveProduct}
           onClearSearch={() => setSearchQuery('')}
@@ -593,6 +766,7 @@ export default function App() {
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onPlaceOrder={handlePlaceOrder}
+        isPlacingOrder={placingOrder}
       />
 
       {isLocationOpen && (

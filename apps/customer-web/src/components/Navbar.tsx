@@ -148,11 +148,11 @@ export function Navbar({
               <span>Cart ({cartCount})</span>
             </button>
 
-            {/* Hamburger Button */}
+            {/* Hamburger Button - only on mobile */}
             <button
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+              className="md:hidden w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
             >
               <MenuIcon className="w-5 h-5" />
             </button>

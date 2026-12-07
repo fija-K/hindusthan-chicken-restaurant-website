@@ -1,0 +1,11 @@
+/* Hindustan Chicken brand tokens */
+:root {
+  --brand-primary: #FFC107;
+  --brand-charcoal: #2B2B2B;
+  --brand-cream: #FFF8E6;
+  --brand-red: #C62828;
+  --brand-white: #FFFFFF;
+  --font-heading: "Montserrat", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --radius-button: 10px;
+}

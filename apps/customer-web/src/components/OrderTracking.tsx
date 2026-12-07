@@ -35,6 +35,27 @@ export function OrderTracking({
   onOpenReceipt,
   onBackToMenu,
 }: OrderTrackingProps) {
+  // Handle case when order is undefined
+  if (!order) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-8 space-y-6 text-center">
+        <div className="bg-gray-50 rounded-2xl border border-gray-200 p-8 shadow-sm">
+          <FileText className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+          <h3 className="font-display font-bold text-xl text-gray-600 mb-2">Order Not Found</h3>
+          <p className="text-gray-500 mb-6">
+            The order you're looking for doesn't exist or hasn't loaded yet.
+          </p>
+          <button
+            onClick={onBackToMenu}
+            className="bg-[#111111] text-[#FFC107] font-bold px-6 py-3 rounded-xl cursor-pointer"
+          >
+            Back to Menu
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const effectiveStatus =
     order.status === 'READY_FOR_PICKUP' ? 'PREPARING' : order.status;
   const currentStepIdx = TIMELINE_STEPS.findIndex((s) => s.status === effectiveStatus);

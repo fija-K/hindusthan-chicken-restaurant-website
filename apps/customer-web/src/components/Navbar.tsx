@@ -63,9 +63,11 @@ export function Navbar({
               onClick={() => onNavigate('menu')}
               className="flex items-center gap-2.5 text-left group cursor-pointer shrink-0"
             >
-              <div className="w-9 h-9 rounded-full bg-[#FFC107] text-[#111111] font-display font-bold text-lg flex items-center justify-center tracking-tight group-hover:scale-105 transition-transform">
-                HC
-              </div>
+              <img
+                src="/brand/icon-192.png"
+                alt="Hindustan Chicken"
+                className="w-9 h-9 rounded-full object-cover group-hover:scale-105 transition-transform shadow-sm"
+              />
               <div className="hidden sm:block">
                 <div className="font-display font-bold text-lg tracking-wide text-[#FFC107] leading-none">
                   HINDUSTAN CHICKEN
@@ -195,9 +197,11 @@ export function Navbar({
         {/* Top Bar */}
         <div className="px-5 h-16 flex items-center justify-between border-b border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-full bg-[#FFC107] text-[#111111] font-display font-bold text-lg flex items-center justify-center">
-              HC
-            </div>
+            <img
+              src="/brand/icon-192.png"
+              alt="Hindustan Chicken"
+              className="w-9 h-9 rounded-full object-cover"
+            />
             <span className="font-display font-bold text-lg tracking-wide text-[#FFC107] uppercase">
               Hindustan Chicken
             </span>

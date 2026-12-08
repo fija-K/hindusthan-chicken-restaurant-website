@@ -26,9 +26,11 @@ export function InvoiceModal({ order, settings, onClose }: InvoiceModalProps) {
             >
               <X className="w-4 h-4" />
             </button>
-            <div className="w-12 h-12 rounded-full bg-[#FFC107] text-[#111111] font-display font-bold text-xl flex items-center justify-center mx-auto mb-2">
-              HC
-            </div>
+            <img
+              src="/brand/icon-192.png"
+              alt="Hindustan Chicken"
+              className="w-12 h-12 rounded-full object-cover mx-auto mb-2 shadow"
+            />
             <h2 className="font-display font-bold text-2xl tracking-wide text-[#FFC107] uppercase">
               {settings.name}
             </h2>

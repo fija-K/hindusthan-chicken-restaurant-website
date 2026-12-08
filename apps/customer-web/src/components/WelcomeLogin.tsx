@@ -47,9 +47,11 @@ export function WelcomeLogin({ onLogin, onSkip }: WelcomeLoginProps) {
 
         {/* Brand */}
         <div className="relative z-10 flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full bg-[#FFC107] text-[#111111] font-display font-extrabold text-base flex items-center justify-center shadow">
-            HC
-          </div>
+          <img
+            src="/brand/icon-192.png"
+            alt="Hindustan Chicken"
+            className="w-10 h-10 rounded-full object-cover shadow"
+          />
           <div>
             <div className="font-display font-bold text-base sm:text-lg tracking-tight text-white leading-none">
               Hindustan Chicken

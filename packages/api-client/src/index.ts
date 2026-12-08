@@ -14,8 +14,8 @@ import {
 } from '@hc/shared-types';
 
 // Backend API base URL - Vite replaces import.meta.env at build time
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3005/api';
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:3005';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://hindustan-chicken-backend.onrender.com/api';
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'https://hindustan-chicken-backend.onrender.com';
 
 // Types for API responses
 interface ApiResponse<T> {
